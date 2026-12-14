@@ -47,7 +47,7 @@ const targetRes = path.join('android', 'app', 'src', 'main', 'res');
 
 // Remove any default Capacitor launcher foreground/background PNGs & XMLs
 for (const sub of fs.readdirSync(targetRes)) {
-  if (sub.startsWith('mipmap-')) {
+  if (sub.startsWith('mipmap-') || sub.startsWith('drawable-')) {
     const dir = path.join(targetRes, sub);
     for (const f of fs.readdirSync(dir)) {
       if (f.includes('ic_launcher')) {
