@@ -2160,6 +2160,16 @@
                             autoDetectTime();
                         }
                     });
+                    CapSpeech.addListener('listeningState', state => {
+                        if (state && state.status === 'stopped' && isDictating) {
+                            const wasMain = dictationTarget === 'main';
+                            stopAllDictation();
+                            if (wasMain) {
+                                const st = document.getElementById('status');
+                                if (st) st.innerText = '✅ Tekst diktiran!';
+                            }
+                        }
+                    });
                 } catch (err) {
                     console.warn('Capacitor Speech listener error:', err);
                 }
@@ -2284,6 +2294,12 @@
                 isDictating = true;
                 (async () => {
                     try {
+                        const avail = await CapSpeech.available();
+                        if (!avail || !avail.available) {
+                            stopAllDictation();
+                            status.innerText = '⚠️ Google prepoznavanje govora nije dostupno na uređaju.';
+                            return;
+                        }
                         const perm = await CapSpeech.requestPermissions();
                         if (perm && perm.speechRecognition && perm.speechRecognition !== 'granted') {
                             stopAllDictation();
@@ -2293,19 +2309,23 @@
                         btn.classList.add('recording');
                         btn.innerHTML = STOP_ICON_SVG;
                         status.innerText = '🗣️ Slušam govor i upisujem tekst...';
-                        const res = await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: true, popup: false });
-                        if (isDictating && res && res.matches && res.matches[0]) {
-                            const combined = [baseNoteText, res.matches[0].trim()].filter(Boolean).join(' ');
-                            document.getElementById('noteInput').value = combined;
-                            autoDetectTime();
-                        }
-                        if (isDictating) {
-                            stopAllDictation();
-                            status.innerText = '✅ Tekst diktiran!';
+                        try {
+                            await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: true, popup: false });
+                        } catch (inlineErr) {
+                            const res = await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: false, popup: true });
+                            if (isDictating && res && res.matches && res.matches[0]) {
+                                const combined = [baseNoteText, res.matches[0].trim()].filter(Boolean).join(' ');
+                                document.getElementById('noteInput').value = combined;
+                                autoDetectTime();
+                            }
+                            if (isDictating) {
+                                stopAllDictation();
+                                status.innerText = '✅ Tekst diktiran!';
+                            }
                         }
                     } catch (err) {
                         stopAllDictation();
-                        status.innerText = '⚠️ Diktiranje zaustavljeno ili nije dostupno.';
+                        status.innerText = '⚠️ Diktiranje nije dostupno — koristi mikrofon na tastaturi.';
                     }
                 })();
                 return;
@@ -2354,6 +2374,12 @@
                 isDictating = true;
                 (async () => {
                     try {
+                        const avail = await CapSpeech.available();
+                        if (!avail || !avail.available) {
+                            stopAllDictation();
+                            alert('Google prepoznavanje govora nije dostupno na uređaju.');
+                            return;
+                        }
                         const perm = await CapSpeech.requestPermissions();
                         if (perm && perm.speechRecognition && perm.speechRecognition !== 'granted') {
                             stopAllDictation();
@@ -2362,13 +2388,17 @@
                         }
                         btn.classList.add('recording');
                         btn.innerHTML = STOP_ICON_SVG;
-                        const res = await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: true, popup: false });
-                        if (isDictating && res && res.matches && res.matches[0]) {
-                            const combined = [baseNoteText, res.matches[0].trim()].filter(Boolean).join(' ');
-                            document.getElementById('plannerText').value = combined;
-                            autoDetectPlannerTime();
+                        try {
+                            await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: true, popup: false });
+                        } catch (inlineErr) {
+                            const res = await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: false, popup: true });
+                            if (isDictating && res && res.matches && res.matches[0]) {
+                                const combined = [baseNoteText, res.matches[0].trim()].filter(Boolean).join(' ');
+                                document.getElementById('plannerText').value = combined;
+                                autoDetectPlannerTime();
+                            }
+                            if (isDictating) stopAllDictation();
                         }
-                        if (isDictating) stopAllDictation();
                     } catch (err) {
                         stopAllDictation();
                     }
