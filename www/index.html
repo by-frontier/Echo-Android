@@ -129,6 +129,7 @@
         body.theme-dan .top-pill-btn {
             color-scheme: light only !important;
             background-color: #ffffff !important;
+            background-image: none !important;
             color: #0f172a !important;
             border-color: #bbf7d0 !important;
         }
@@ -1605,6 +1606,34 @@
         .planner-box .dropdown-item .item-title { color: #0f172a; }
         .planner-box .dropdown-item:hover, .planner-box .dropdown-item.active { background: #f0f9ff; }
         body.theme-dan .planner-box .dropdown-item:hover, body.theme-dan .planner-box .dropdown-item.active { background: #f0fdf4; }
+
+        /* Arktički Teget + Ledeno Plava za polja i kontrole u Noć temi */
+        body:not(.theme-dan) .dropdown-trigger,
+        body:not(.theme-dan) textarea,
+        body:not(.theme-dan) .alarm-box,
+        body:not(.theme-dan) .search-input,
+        body:not(.theme-dan) .filter-trigger,
+        body:not(.theme-dan) .empty-state,
+        body:not(.theme-dan) .notes-group-header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #172554 100%);
+            border: 1.5px solid #38bdf8;
+            color: #e0f2fe;
+            box-shadow: 0 4px 14px rgba(56, 189, 248, 0.22);
+        }
+        body:not(.theme-dan) .dropdown-trigger .title,
+        body:not(.theme-dan) .notes-group-title {
+            color: #f0f9ff;
+        }
+        body:not(.theme-dan) .dropdown-trigger .sub,
+        body:not(.theme-dan) .alarm-idle-wrap,
+        body:not(.theme-dan) .notes-group-sub {
+            color: #bae6fd;
+        }
+        body:not(.theme-dan) textarea::placeholder,
+        body:not(.theme-dan) .search-input::placeholder {
+            color: #93c5fd;
+            opacity: 0.9;
+        }
     </style>
 </head>
 <body>
@@ -2108,7 +2137,10 @@
         const CapSpeech = isNativeCap && window.Capacitor.Plugins ? window.Capacitor.Plugins.SpeechRecognition : null;
         let capSpeechListenerAttached = false;
         let capDictationStartedAt = 0;
+        let capLastSpeechAt = 0;
         let capGotSpeech = false;
+        let capCurrentSegment = '';
+        let capRestartTimer = null;
 
         async function initCapacitorBridge() {
             if (!isNativeCap) return;
@@ -2151,10 +2183,12 @@
                 try {
                     CapSpeech.addListener('partialResults', data => {
                         if (!isDictating) return;
-                        const text = data && data.matches && data.matches[0] ? data.matches[0] : '';
+                        const text = data && data.matches && data.matches[0] ? data.matches[0].trim() : '';
                         if (!text) return;
                         capGotSpeech = true;
-                        const combined = [baseNoteText, text.trim()].filter(Boolean).join(' ');
+                        capCurrentSegment = text;
+                        capLastSpeechAt = Date.now();
+                        const combined = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
                         if (dictationTarget === 'planner') {
                             document.getElementById('plannerText').value = combined;
                             autoDetectPlannerTime();
@@ -2165,10 +2199,19 @@
                     });
                     CapSpeech.addListener('listeningState', state => {
                         if (state && state.status === 'stopped' && isDictating) {
-                            if (!capGotSpeech && (Date.now() - capDictationStartedAt) < 3500) {
-                                CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: true, popup: false }).catch(() => {
-                                    stopAllDictation();
-                                });
+                            if (capCurrentSegment) {
+                                baseNoteText = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
+                                capCurrentSegment = '';
+                            }
+                            const silentMs = Date.now() - capLastSpeechAt;
+                            if (silentMs < 8000) {
+                                if (capRestartTimer) clearTimeout(capRestartTimer);
+                                capRestartTimer = setTimeout(() => {
+                                    if (!isDictating) return;
+                                    CapSpeech.start({ language: 'sr-RS', maxResults: 1, partialResults: true, popup: false }).catch(() => {
+                                        stopAllDictation();
+                                    });
+                                }, 140);
                                 return;
                             }
                             const wasMain = dictationTarget === 'main';
@@ -2278,6 +2321,11 @@
         function stopAllDictation() {
             isDictating = false;
             try { if (recognition) recognition.stop(); } catch (err) {}
+            if (capRestartTimer) { clearTimeout(capRestartTimer); capRestartTimer = null; }
+            if (capCurrentSegment) {
+                baseNoteText = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
+                capCurrentSegment = '';
+            }
             if (CapSpeech) { try { CapSpeech.stop().catch(() => {}); } catch (err) {} }
             const mBtn = document.getElementById('dictBtn');
             const pBtn = document.getElementById('plannerDictBtn');
@@ -2317,34 +2365,12 @@
                         }
                         btn.classList.add('recording');
                         btn.innerHTML = STOP_ICON_SVG;
-                        status.innerText = '🗣️ Slušam govor...';
+                        status.innerText = '🗣️ Slušam govor i upisujem tekst...';
                         capDictationStartedAt = Date.now();
+                        capLastSpeechAt = Date.now();
                         capGotSpeech = false;
-                        try {
-                            const res = await CapSpeech.start({
-                                language: 'sr-RS',
-                                maxResults: 1,
-                                prompt: 'Izgovori belešku ili alarm...',
-                                partialResults: false,
-                                popup: true
-                            });
-                            if (res && res.matches && res.matches[0]) {
-                                capGotSpeech = true;
-                                const combined = [baseNoteText, res.matches[0].trim()].filter(Boolean).join(' ');
-                                document.getElementById('noteInput').value = combined;
-                                autoDetectTime();
-                            }
-                            stopAllDictation();
-                            status.innerText = capGotSpeech ? '✅ Tekst diktiran!' : '';
-                        } catch (popupErr) {
-                            const msg = String(popupErr && (popupErr.message || popupErr) || '').toLowerCase();
-                            if (msg.includes('activity') || msg.includes('not available') || msg.includes('not supported')) {
-                                await CapSpeech.start({ language: 'sr-RS', maxResults: 1, partialResults: true, popup: false });
-                            } else {
-                                stopAllDictation();
-                                status.innerText = capGotSpeech ? '✅ Tekst diktiran!' : '';
-                            }
-                        }
+                        capCurrentSegment = '';
+                        await CapSpeech.start({ language: 'sr-RS', maxResults: 1, partialResults: true, popup: false });
                     } catch (err) {
                         stopAllDictation();
                         status.innerText = '⚠️ Diktiranje nije dostupno — koristi mikrofon na tastaturi.';
@@ -2411,30 +2437,10 @@
                         btn.classList.add('recording');
                         btn.innerHTML = STOP_ICON_SVG;
                         capDictationStartedAt = Date.now();
+                        capLastSpeechAt = Date.now();
                         capGotSpeech = false;
-                        try {
-                            const res = await CapSpeech.start({
-                                language: 'sr-RS',
-                                maxResults: 1,
-                                prompt: 'Izgovori obavezu...',
-                                partialResults: false,
-                                popup: true
-                            });
-                            if (res && res.matches && res.matches[0]) {
-                                capGotSpeech = true;
-                                const combined = [baseNoteText, res.matches[0].trim()].filter(Boolean).join(' ');
-                                document.getElementById('plannerText').value = combined;
-                                autoDetectPlannerTime();
-                            }
-                            stopAllDictation();
-                        } catch (popupErr) {
-                            const msg = String(popupErr && (popupErr.message || popupErr) || '').toLowerCase();
-                            if (msg.includes('activity') || msg.includes('not available') || msg.includes('not supported')) {
-                                await CapSpeech.start({ language: 'sr-RS', maxResults: 1, partialResults: true, popup: false });
-                            } else {
-                                stopAllDictation();
-                            }
-                        }
+                        capCurrentSegment = '';
+                        await CapSpeech.start({ language: 'sr-RS', maxResults: 1, partialResults: true, popup: false });
                     } catch (err) {
                         stopAllDictation();
                     }
@@ -3279,7 +3285,7 @@
             alarmInterval = setInterval(playBeepBurst, 2200);
             alarmTimeout = setTimeout(stopAlarmSound, 15000);
 
-            if ('Notification' in window && Notification.permission === 'granted') {
+            if (!isNativeCap && 'Notification' in window && Notification.permission === 'granted') {
                 const title = `Echo // Podsetnik • ${note.alarmTime || ''}`.trim();
                 const opts = {
                     body: note.text,
