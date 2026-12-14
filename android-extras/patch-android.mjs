@@ -44,12 +44,69 @@ function copyDirSync(src, dest) {
 }
 
 const targetRes = path.join('android', 'app', 'src', 'main', 'res');
-const anydpiDir = path.join(targetRes, 'mipmap-anydpi-v26');
-if (fs.existsSync(anydpiDir)) {
-  fs.rmSync(anydpiDir, { recursive: true, force: true });
-  console.log('Removed default mipmap-anydpi-v26 adaptive icon.');
+
+// Remove any default Capacitor launcher foreground/background PNGs & XMLs
+for (const sub of fs.readdirSync(targetRes)) {
+  if (sub.startsWith('mipmap-')) {
+    const dir = path.join(targetRes, sub);
+    for (const f of fs.readdirSync(dir)) {
+      if (f.includes('ic_launcher')) {
+        fs.rmSync(path.join(dir, f), { force: true });
+      }
+    }
+  }
 }
 
+// Copy our custom mipmap-* PNGs, raw/alarm_sound.wav, and drawable/ic_stat_echo.xml
 const extraRes = path.join('android-extras', 'res');
 copyDirSync(extraRes, targetRes);
-console.log('Copied android-extras/res into Android project.');
+
+// Also write full Android Adaptive Icon (v26+) with #0c1526 background and #38bdf8 // foreground
+const drawableDir = path.join(targetRes, 'drawable');
+fs.mkdirSync(drawableDir, { recursive: true });
+
+fs.writeFileSync(
+  path.join(drawableDir, 'ic_launcher_background.xml'),
+  `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#0c1526" android:pathData="M0,0h108v108h-108z" />
+</vector>
+`,
+  'utf8'
+);
+
+fs.writeFileSync(
+  path.join(drawableDir, 'ic_launcher_foreground.xml'),
+  `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#38bdf8"
+        android:pathData="M43,35 L51.5,35 L44.5,73 L36,73 Z" />
+    <path
+        android:fillColor="#38bdf8"
+        android:pathData="M60.5,35 L69,35 L62,73 L53.5,73 Z" />
+</vector>
+`,
+  'utf8'
+);
+
+const anydpiDir = path.join(targetRes, 'mipmap-anydpi-v26');
+fs.mkdirSync(anydpiDir, { recursive: true });
+const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>
+`;
+fs.writeFileSync(path.join(anydpiDir, 'ic_launcher.xml'), adaptiveXml, 'utf8');
+fs.writeFileSync(path.join(anydpiDir, 'ic_launcher_round.xml'), adaptiveXml, 'utf8');
+
+console.log('Patched AndroidManifest, Adaptive Icon, and custom resources.');
