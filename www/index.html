@@ -2107,6 +2107,8 @@
         const CapLocalNotif = isNativeCap && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
         const CapSpeech = isNativeCap && window.Capacitor.Plugins ? window.Capacitor.Plugins.SpeechRecognition : null;
         let capSpeechListenerAttached = false;
+        let capDictationStartedAt = 0;
+        let capGotSpeech = false;
 
         async function initCapacitorBridge() {
             if (!isNativeCap) return;
@@ -2151,6 +2153,7 @@
                         if (!isDictating) return;
                         const text = data && data.matches && data.matches[0] ? data.matches[0] : '';
                         if (!text) return;
+                        capGotSpeech = true;
                         const combined = [baseNoteText, text.trim()].filter(Boolean).join(' ');
                         if (dictationTarget === 'planner') {
                             document.getElementById('plannerText').value = combined;
@@ -2162,11 +2165,17 @@
                     });
                     CapSpeech.addListener('listeningState', state => {
                         if (state && state.status === 'stopped' && isDictating) {
+                            if (!capGotSpeech && (Date.now() - capDictationStartedAt) < 3500) {
+                                CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: true, popup: false }).catch(() => {
+                                    stopAllDictation();
+                                });
+                                return;
+                            }
                             const wasMain = dictationTarget === 'main';
                             stopAllDictation();
                             if (wasMain) {
                                 const st = document.getElementById('status');
-                                if (st) st.innerText = '✅ Tekst diktiran!';
+                                if (st) st.innerText = capGotSpeech ? '✅ Tekst diktiran!' : '⏹️ Diktiranje zaustavljeno (nema govora).';
                             }
                         }
                     });
@@ -2309,6 +2318,8 @@
                         btn.classList.add('recording');
                         btn.innerHTML = STOP_ICON_SVG;
                         status.innerText = '🗣️ Slušam govor i upisujem tekst...';
+                        capDictationStartedAt = Date.now();
+                        capGotSpeech = false;
                         try {
                             await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: true, popup: false });
                         } catch (inlineErr) {
@@ -2388,6 +2399,8 @@
                         }
                         btn.classList.add('recording');
                         btn.innerHTML = STOP_ICON_SVG;
+                        capDictationStartedAt = Date.now();
+                        capGotSpeech = false;
                         try {
                             await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: true, popup: false });
                         } catch (inlineErr) {
@@ -2704,7 +2717,7 @@
                     }
                 }
                 const cm =
-                    sub.match(new RegExp(`^(${numWord})(?:\\s*(?:casova|casa|cas|sati|sata|sat))?(?:(?:[:.](\\d{2}))|(?:\\s+i\\s+(po|\\d{1,2}|[a-z]+)))?(?=\\s|$|,|;|!|\\?)`)) ||
+                    sub.match(new RegExp(`^(${numWord})\\.?(?:\\s*(?:casova|casa|cas|sati|sata|sat))?(?:(?:[:.](\\d{2}))|(?:\\s+i\\s+(po|\\d{1,2}|[a-z]+)))?(?=\\s|$|,|;|!|\\?)`)) ||
                     sub.match(/^(\d{1,2})[:](\d{2})\b/) ||
                     sub.match(/^(\d{1,2})\.(\d{2})\b(?!\d|\.)/) ||
                     sub.match(/^(\d{1,2})h\b/);
@@ -2769,7 +2782,7 @@
                 return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
             };
 
-            addCandidate(new RegExp(`\\b(?:u|za)\\s+(${numWord})(?:\\s*(?:casova|casa|cas|sati|sata|sat))?(?:(?:[:.](\\d{2}))|(?:\\s+i\\s+(po|\\d{1,2}|[a-z]+)))?(?=\\s|$|,|;|!|\\?)`), formatAt);
+            addCandidate(new RegExp(`\\b(?:u|za)\\s+(${numWord})\\.?(?:\\s*(?:casova|casa|cas|sati|sata|sat))?(?:(?:[:.](\\d{2}))|(?:\\s+i\\s+(po|\\d{1,2}|[a-z]+)))?(?=\\s|$|,|;|!|\\?)`), formatAt);
             addCandidate(new RegExp(`\\b(${numWord})\\s*(?:casova|casa|cas|sati|sata|sat)(?:\\s+i\\s+(po|\\d{1,2}|[a-z]+))?`), formatAt);
             addCandidate(/\b(\d{1,2})[:](\d{2})\b/, formatAt);
             addCandidate(/\b(\d{1,2})\.(\d{2})\b(?!\d|\.)/, formatAt);
