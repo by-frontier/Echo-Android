@@ -88,11 +88,16 @@ fs.writeFileSync(
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#38bdf8"
-        android:pathData="M43,35 L51.5,35 L44.5,73 L36,73 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#38bdf8"
+        android:strokeWidth="2.6"
+        android:pathData="M39,30 L69,30 A9,9 0 0 1 78,39 L78,69 A9,9 0 0 1 69,78 L39,78 A9,9 0 0 1 30,69 L30,39 A9,9 0 0 1 39,30 Z" />
     <path
         android:fillColor="#38bdf8"
-        android:pathData="M60.5,35 L69,35 L62,73 L53.5,73 Z" />
+        android:pathData="M45,41 L51.5,41 L46.5,67 L40,67 Z" />
+    <path
+        android:fillColor="#38bdf8"
+        android:pathData="M58.5,41 L65,41 L60,67 L53.5,67 Z" />
 </vector>
 `,
   'utf8'
