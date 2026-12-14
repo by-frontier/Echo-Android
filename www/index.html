@@ -2317,21 +2317,32 @@
                         }
                         btn.classList.add('recording');
                         btn.innerHTML = STOP_ICON_SVG;
-                        status.innerText = '🗣️ Slušam govor i upisujem tekst...';
+                        status.innerText = '🗣️ Slušam govor...';
                         capDictationStartedAt = Date.now();
                         capGotSpeech = false;
                         try {
-                            await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: true, popup: false });
-                        } catch (inlineErr) {
-                            const res = await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: false, popup: true });
-                            if (isDictating && res && res.matches && res.matches[0]) {
+                            const res = await CapSpeech.start({
+                                language: 'sr-RS',
+                                maxResults: 1,
+                                prompt: 'Izgovori belešku ili alarm...',
+                                partialResults: false,
+                                popup: true
+                            });
+                            if (res && res.matches && res.matches[0]) {
+                                capGotSpeech = true;
                                 const combined = [baseNoteText, res.matches[0].trim()].filter(Boolean).join(' ');
                                 document.getElementById('noteInput').value = combined;
                                 autoDetectTime();
                             }
-                            if (isDictating) {
+                            stopAllDictation();
+                            status.innerText = capGotSpeech ? '✅ Tekst diktiran!' : '';
+                        } catch (popupErr) {
+                            const msg = String(popupErr && (popupErr.message || popupErr) || '').toLowerCase();
+                            if (msg.includes('activity') || msg.includes('not available') || msg.includes('not supported')) {
+                                await CapSpeech.start({ language: 'sr-RS', maxResults: 1, partialResults: true, popup: false });
+                            } else {
                                 stopAllDictation();
-                                status.innerText = '✅ Tekst diktiran!';
+                                status.innerText = capGotSpeech ? '✅ Tekst diktiran!' : '';
                             }
                         }
                     } catch (err) {
@@ -2402,15 +2413,27 @@
                         capDictationStartedAt = Date.now();
                         capGotSpeech = false;
                         try {
-                            await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: true, popup: false });
-                        } catch (inlineErr) {
-                            const res = await CapSpeech.start({ language: 'sr-RS', maxResults: 3, partialResults: false, popup: true });
-                            if (isDictating && res && res.matches && res.matches[0]) {
+                            const res = await CapSpeech.start({
+                                language: 'sr-RS',
+                                maxResults: 1,
+                                prompt: 'Izgovori obavezu...',
+                                partialResults: false,
+                                popup: true
+                            });
+                            if (res && res.matches && res.matches[0]) {
+                                capGotSpeech = true;
                                 const combined = [baseNoteText, res.matches[0].trim()].filter(Boolean).join(' ');
                                 document.getElementById('plannerText').value = combined;
                                 autoDetectPlannerTime();
                             }
-                            if (isDictating) stopAllDictation();
+                            stopAllDictation();
+                        } catch (popupErr) {
+                            const msg = String(popupErr && (popupErr.message || popupErr) || '').toLowerCase();
+                            if (msg.includes('activity') || msg.includes('not available') || msg.includes('not supported')) {
+                                await CapSpeech.start({ language: 'sr-RS', maxResults: 1, partialResults: true, popup: false });
+                            } else {
+                                stopAllDictation();
+                            }
                         }
                     } catch (err) {
                         stopAllDictation();
