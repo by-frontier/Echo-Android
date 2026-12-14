@@ -2140,6 +2140,9 @@
         let capLastSpeechAt = 0;
         let capGotSpeech = false;
         let capCurrentSegment = '';
+        let capSessionActive = false;
+        let capLastCommittedSegment = '';
+        let capLastCommitAt = 0;
         let capRestartTimer = null;
 
         async function initCapacitorBridge() {
@@ -2182,9 +2185,12 @@
                 capSpeechListenerAttached = true;
                 try {
                     CapSpeech.addListener('partialResults', data => {
-                        if (!isDictating) return;
+                        if (!isDictating || !capSessionActive) return;
                         const text = data && data.matches && data.matches[0] ? data.matches[0].trim() : '';
                         if (!text) return;
+                        if (capLastCommittedSegment && text.toLowerCase() === capLastCommittedSegment.toLowerCase() && (Date.now() - capLastCommitAt) < 1200) {
+                            return;
+                        }
                         capGotSpeech = true;
                         capCurrentSegment = text;
                         capLastSpeechAt = Date.now();
@@ -2199,8 +2205,13 @@
                     });
                     CapSpeech.addListener('listeningState', state => {
                         if (state && state.status === 'stopped' && isDictating) {
+                            capSessionActive = false;
                             if (capCurrentSegment) {
-                                baseNoteText = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
+                                if (!capLastCommittedSegment || capCurrentSegment.toLowerCase() !== capLastCommittedSegment.toLowerCase() || (Date.now() - capLastCommitAt) >= 1200) {
+                                    baseNoteText = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
+                                    capLastCommittedSegment = capCurrentSegment;
+                                    capLastCommitAt = Date.now();
+                                }
                                 capCurrentSegment = '';
                             }
                             const silentMs = Date.now() - capLastSpeechAt;
@@ -2208,7 +2219,9 @@
                                 if (capRestartTimer) clearTimeout(capRestartTimer);
                                 capRestartTimer = setTimeout(() => {
                                     if (!isDictating) return;
+                                    capSessionActive = true;
                                     CapSpeech.start({ language: 'sr-RS', maxResults: 1, partialResults: true, popup: false }).catch(() => {
+                                        capSessionActive = false;
                                         stopAllDictation();
                                     });
                                 }, 140);
@@ -2322,8 +2335,13 @@
             isDictating = false;
             try { if (recognition) recognition.stop(); } catch (err) {}
             if (capRestartTimer) { clearTimeout(capRestartTimer); capRestartTimer = null; }
+            capSessionActive = false;
             if (capCurrentSegment) {
-                baseNoteText = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
+                if (!capLastCommittedSegment || capCurrentSegment.toLowerCase() !== capLastCommittedSegment.toLowerCase() || (Date.now() - capLastCommitAt) >= 1200) {
+                    baseNoteText = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
+                    capLastCommittedSegment = capCurrentSegment;
+                    capLastCommitAt = Date.now();
+                }
                 capCurrentSegment = '';
             }
             if (CapSpeech) { try { CapSpeech.stop().catch(() => {}); } catch (err) {} }
@@ -2370,6 +2388,9 @@
                         capLastSpeechAt = Date.now();
                         capGotSpeech = false;
                         capCurrentSegment = '';
+                        capLastCommittedSegment = '';
+                        capLastCommitAt = 0;
+                        capSessionActive = true;
                         await CapSpeech.start({ language: 'sr-RS', maxResults: 1, partialResults: true, popup: false });
                     } catch (err) {
                         stopAllDictation();
@@ -2440,6 +2461,9 @@
                         capLastSpeechAt = Date.now();
                         capGotSpeech = false;
                         capCurrentSegment = '';
+                        capLastCommittedSegment = '';
+                        capLastCommitAt = 0;
+                        capSessionActive = true;
                         await CapSpeech.start({ language: 'sr-RS', maxResults: 1, partialResults: true, popup: false });
                     } catch (err) {
                         stopAllDictation();
