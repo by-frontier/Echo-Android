@@ -1761,6 +1761,48 @@
             border-radius: 8px;
             gap: 4px;
         }
+        .apk-update-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            color: #e0f2fe;
+            padding: 8px 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .apk-update-bar.open { display: flex; }
+        body.theme-dan .apk-update-bar {
+            background: #f0fdf4;
+            border-color: #86efac;
+            color: #064e3b;
+        }
+        .apk-update-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .apk-update-dl {
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        body.theme-dan .apk-update-dl { background: #16a34a; }
+        .apk-update-close {
+            background: transparent;
+            border: none;
+            color: inherit;
+            opacity: 0.7;
+            font-size: 0.95rem;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
     </style>
 </head>
 <body>
@@ -1824,6 +1866,13 @@
         </div>
 
         <div class="container">
+            <div id="apkUpdateBar" class="apk-update-bar" role="status" aria-live="polite">
+                <span id="apkUpdateText">Nova verzija aplikacije je dostupna</span>
+                <div class="apk-update-actions">
+                    <a id="apkUpdateLink" class="apk-update-dl" href="#" target="_blank" rel="noopener">Preuzmi</a>
+                    <button type="button" class="apk-update-close" onclick="dismissApkUpdate()" aria-label="Zatvori">✕</button>
+                </div>
+            </div>
             <header>
                 <div class="brand">
                     <div class="brand-text">
@@ -4486,6 +4535,51 @@
         }
 
         applyLang();
+
+        const ECHO_BUILD_NUM = 0;
+        const ECHO_RELEASE_API = 'https://api.github.com/repos/by-frontier/Echo-Android/releases/latest';
+        let latestApkRelease = null;
+
+        function renderApkUpdateBar() {
+            const bar = document.getElementById('apkUpdateBar');
+            const txt = document.getElementById('apkUpdateText');
+            const link = document.getElementById('apkUpdateLink');
+            if (!bar || !txt || !link || !latestApkRelease) return;
+            txt.innerText = currentLang === 'en'
+                ? `New Echo version available (${latestApkRelease.tag})`
+                : `Nova verzija Echo je dostupna (${latestApkRelease.tag})`;
+            link.innerText = currentLang === 'en' ? 'Download APK' : 'Preuzmi APK';
+            link.href = latestApkRelease.url;
+            bar.classList.add('open');
+        }
+
+        function dismissApkUpdate() {
+            document.getElementById('apkUpdateBar')?.classList.remove('open');
+        }
+
+        async function checkEchoApkUpdate() {
+            if (!isNativeCap || !ECHO_BUILD_NUM || typeof fetch !== 'function') return;
+            try {
+                const res = await fetch(ECHO_RELEASE_API, { headers: { 'Accept': 'application/vnd.github+json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                const tag = String(data.tag_name || '');
+                const m = tag.match(/(\d+)$/);
+                if (!m) return;
+                const remoteNum = parseInt(m[1], 10);
+                if (remoteNum > ECHO_BUILD_NUM) {
+                    const apkAsset = (data.assets || []).find(a => /\.apk$/i.test(a.name || ''));
+                    const dlUrl = apkAsset ? apkAsset.browser_download_url : data.html_url;
+                    if (dlUrl) {
+                        latestApkRelease = { tag, url: dlUrl };
+                        renderApkUpdateBar();
+                    }
+                }
+            } catch (_) {}
+        }
+        if (isNativeCap && ECHO_BUILD_NUM > 0) {
+            setTimeout(checkEchoApkUpdate, 2500);
+        }
     </script>
 </body>
 </html>
