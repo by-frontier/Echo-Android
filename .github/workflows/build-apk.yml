@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -24,8 +27,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      
-  
+      - name: Stamp build number into web assets
+        run: |
+          node -e "
+            const fs = require('fs');
+            const p = 'www/index.html';
+            let html = fs.readFileSync(p, 'utf8');
+            html = html.replace('const ECHO_BUILD_NUM = 0;', 'const ECHO_BUILD_NUM = ${{ github.run_number }};');
+            fs.writeFileSync(p, html);
+          "
 
       - name: Install dependencies
         run: npm install
@@ -50,3 +60,14 @@ jobs:
         with:
           name: Echo-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Echo-Android.apk
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" Echo-Android.apk \
+            --title "Echo Android $TAG" \
+            --notes "Automatski build Echo Android aplikacije ($TAG)." \
+            --latest
