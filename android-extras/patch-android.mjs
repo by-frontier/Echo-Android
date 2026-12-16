@@ -29,6 +29,24 @@ if (!manifest.includes('android.speech.RecognitionService')) {
 
 fs.writeFileSync(manifestPath, manifest, 'utf8');
 
+const gradlePath = path.join('android', 'app', 'build.gradle');
+if (fs.existsSync(gradlePath)) {
+  let gradle = fs.readFileSync(gradlePath, 'utf8');
+  const buildNum = parseInt(process.env.ECHO_BUILD_NUM || '1', 10) || 1;
+  gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${buildNum}`);
+  gradle = gradle.replace(/versionName\s+["'][^"']+["']/, `versionName "1.0.${buildNum}"`);
+
+  const keystorePath = path.join('android', 'app', 'echo-release.keystore');
+  if (fs.existsSync(keystorePath) && !gradle.includes('signingConfigs')) {
+    gradle = gradle.replace(
+      /buildTypes\s*\{\s*release\s*\{/,
+      `signingConfigs {\n        release {\n            storeFile file('echo-release.keystore')\n            storePassword 'EchoFrontier2026!'\n            keyAlias 'echo-key'\n            keyPassword 'EchoFrontier2026!'\n        }\n    }\n    buildTypes {\n        release {\n            signingConfig signingConfigs.release`
+    );
+  }
+  fs.writeFileSync(gradlePath, gradle, 'utf8');
+  console.log(`Patched build.gradle (versionCode=${buildNum}, versionName=1.0.${buildNum}).`);
+}
+
 function copyDirSync(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
@@ -114,4 +132,4 @@ const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
 fs.writeFileSync(path.join(anydpiDir, 'ic_launcher.xml'), adaptiveXml, 'utf8');
 fs.writeFileSync(path.join(anydpiDir, 'ic_launcher_round.xml'), adaptiveXml, 'utf8');
 
-console.log('Patched AndroidManifest, Adaptive Icon, and custom resources.');
+console.log('Patched AndroidManifest, build.gradle, Adaptive Icon, and custom resources.');
