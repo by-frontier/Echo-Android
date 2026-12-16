@@ -79,7 +79,7 @@ for (const sub of fs.readdirSync(targetRes)) {
 const extraRes = path.join('android-extras', 'res');
 copyDirSync(extraRes, targetRes);
 
-// Also write full Android Adaptive Icon (v26+) with #0c1526 background and #38bdf8 // foreground
+// Also write full Android Adaptive Icon (v26+) with #f4fdf7 background, #0c4a6e frame, #16a34a outline, and cyan // foreground
 const drawableDir = path.join(targetRes, 'drawable');
 fs.mkdirSync(drawableDir, { recursive: true });
 
@@ -91,7 +91,7 @@ fs.writeFileSync(
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#0c1526" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#f4fdf7" android:pathData="M0,0h108v108h-108z" />
 </vector>
 `,
   'utf8'
@@ -107,14 +107,26 @@ fs.writeFileSync(
     android:viewportHeight="108">
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#38bdf8"
+        android:strokeColor="#0c4a6e"
         android:strokeWidth="2.6"
         android:pathData="M39,30 L69,30 A9,9 0 0 1 78,39 L78,69 A9,9 0 0 1 69,78 L39,78 A9,9 0 0 1 30,69 L30,39 A9,9 0 0 1 39,30 Z" />
     <path
-        android:fillColor="#38bdf8"
+        android:fillColor="#16a34a"
+        android:strokeColor="#16a34a"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="miter"
         android:pathData="M45,41 L51.5,41 L46.5,67 L40,67 Z" />
     <path
-        android:fillColor="#38bdf8"
+        android:fillColor="#16a34a"
+        android:strokeColor="#16a34a"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="miter"
+        android:pathData="M58.5,41 L65,41 L60,67 L53.5,67 Z" />
+    <path
+        android:fillColor="#0ea5e9"
+        android:pathData="M45,41 L51.5,41 L46.5,67 L40,67 Z" />
+    <path
+        android:fillColor="#0ea5e9"
         android:pathData="M58.5,41 L65,41 L60,67 L53.5,67 Z" />
 </vector>
 `,
