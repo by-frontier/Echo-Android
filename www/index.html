@@ -1690,11 +1690,12 @@
             gap: 8px;
         }
         .frontier-mark {
-            font-size: 0.6rem;
+            font-size: 0.56rem;
             font-weight: 800;
-            letter-spacing: 0.18em;
+            letter-spacing: 0.12em;
             color: #ffffff;
             text-align: center;
+            white-space: nowrap;
             user-select: none;
             line-height: 1;
         }
@@ -2005,7 +2006,7 @@
                 </button>
                 <button id="langBtn" type="button" class="backup-footer-btn" onclick="toggleLang()" title="Promeni jezik / Switch language" aria-label="Promeni jezik / Switch language" style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.02em;">SR</button>
                     </div>
-                    <div class="frontier-mark">FRONTIER</div>
+                    <div class="frontier-mark">by FRONTIER</div>
                 </div>
                 <input type="file" id="backupImportInput" accept=".json,application/json" style="display:none" onchange="importNotesBackup(event)">
             </div>
