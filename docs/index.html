@@ -1,1 +1,253 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Echo — by FRONTIER</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <style>
+        :root {
+            --bg: #0b1220;
+            --card: #131e33;
+            --border: #24344f;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-2: #16a34a;
+            --btn-text: #0b1220;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top, #13233f 0%, var(--bg) 65%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+        .wrap {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            padding: 28px 22px 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            position: relative;
+        }
+        .lang-btn {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-top: 6px;
+        }
+        .app-icon {
+            width: 96px;
+            height: 96px;
+            border-radius: 24px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+            margin-bottom: 16px;
+            object-fit: cover;
+        }
+        .title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+        }
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-top: 6px;
+            line-height: 1.45;
+        }
+        .ver-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .dl-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 22px;
+            padding: 15px 18px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+            color: var(--btn-text);
+            font-size: 1rem;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 10px 26px rgba(14, 165, 233, 0.35);
+            transition: transform 0.15s ease;
+        }
+        .dl-btn:active { transform: scale(0.98); }
+        .features {
+            margin-top: 22px;
+            display: grid;
+            gap: 10px;
+        }
+        .feat {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.88rem;
+            color: var(--text);
+        }
+        .feat-ico {
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+        .steps {
+            margin-top: 18px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(22, 163, 74, 0.1);
+            border: 1px solid rgba(22, 163, 74, 0.28);
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+        .steps strong { color: #4ade80; }
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <button id="langBtn" class="lang-btn" type="button" onclick="toggleLang()">SR</button>
 
+        <div class="hero">
+            <img class="app-icon" src="icon.png" alt="Echo" onerror="this.style.display='none'">
+            <h1 class="title">Echo</h1>
+            <p id="subTxt" class="subtitle">Brze glasovne beleške, podsetnici i mesečni planer za Android.</p>
+            <div id="verBadge" class="ver-badge">Android APK</div>
+        </div>
+
+        <a id="dlBtn" class="dl-btn" href="https://github.com/by-frontier/Echo-Android/releases/latest/download/Echo-Android.apk">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="dlTxt">Preuzmi Echo za Android</span>
+        </a>
+
+        <div class="features">
+            <div class="feat"><span class="feat-ico">🎙️</span><span id="f1">Glasovno diktiranje na srpskom i engleskom</span></div>
+            <div class="feat"><span class="feat-ico">📅</span><span id="f2">Mesečni planer sa lokalnim alarmima i podsetnicima</span></div>
+            <div class="feat"><span class="feat-ico">🔒</span><span id="f3">Sve beleške ostaju na tvom telefonu (uz Izvoz/Uvoz)</span></div>
+        </div>
+
+        <div id="stepsBox" class="steps">
+            <strong>Kako se instalira:</strong> Dodirni dugme iznad → ako Chrome pita, izaberi <em>Ipak preuzmi</em> → otvori fajl i dodirni <em>Instaliraj</em>.
+        </div>
+
+        <div class="footer">by FRONTIER</div>
+    </main>
+
+    <script>
+        const API = 'https://api.github.com/repos/by-frontier/Echo-Android/releases/latest';
+        let lang = 'sr';
+        let latestTag = '';
+        let latestSize = '';
+
+        const COPY = {
+            sr: {
+                sub: 'Brze glasovne beleške, podsetnici i mesečni planer za Android.',
+                dl: 'Preuzmi Echo za Android',
+                f1: 'Glasovno diktiranje na srpskom i engleskom',
+                f2: 'Mesečni planer sa lokalnim alarmima i podsetnicima',
+                f3: 'Sve beleške ostaju na tvom telefonu (uz Izvoz/Uvoz)',
+                steps: '<strong>Kako se instalira:</strong> Dodirni dugme iznad → ako Chrome pita, izaberi <em>Ipak preuzmi</em> → otvori fajl i dodirni <em>Instaliraj</em>.',
+                badgeDefault: 'Android APK'
+            },
+            en: {
+                sub: 'Fast voice notes, reminders, and a monthly planner for Android.',
+                dl: 'Download Echo for Android',
+                f1: 'Voice dictation in Serbian and English',
+                f2: 'Monthly planner with local alarms and reminders',
+                f3: 'All notes stay private on your phone (with Export/Import)',
+                steps: '<strong>How to install:</strong> Tap the button above → if Chrome asks, choose <em>Download anyway</em> → open the file and tap <em>Install</em>.',
+                badgeDefault: 'Android APK'
+            }
+        };
+
+        function renderText() {
+            const c = COPY[lang];
+            document.getElementById('langBtn').textContent = lang.toUpperCase();
+            document.getElementById('subTxt').textContent = c.sub;
+            document.getElementById('dlTxt').textContent = c.dl;
+            document.getElementById('f1').textContent = c.f1;
+            document.getElementById('f2').textContent = c.f2;
+            document.getElementById('f3').textContent = c.f3;
+            document.getElementById('stepsBox').innerHTML = c.steps;
+            const badge = document.getElementById('verBadge');
+            badge.textContent = latestTag ? `${latestTag}${latestSize ? ' • ' + latestSize : ''}` : c.badgeDefault;
+        }
+
+        function toggleLang() {
+            lang = lang === 'sr' ? 'en' : 'sr';
+            renderText();
+        }
+
+        async function loadLatest() {
+            try {
+                const res = await fetch(API, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                latestTag = data.tag_name || '';
+                const apk = (data.assets || []).find(a => a.name && a.name.endsWith('.apk'));
+                if (apk) {
+                    if (apk.browser_download_url) {
+                        document.getElementById('dlBtn').href = apk.browser_download_url;
+                    }
+                    if (apk.size) {
+                        latestSize = (apk.size / (1024 * 1024)).toFixed(2) + ' MB';
+                    }
+                }
+                renderText();
+            } catch (e) {}
+        }
+
+        renderText();
+        loadLatest();
+    </script>
+</body>
+</html>
