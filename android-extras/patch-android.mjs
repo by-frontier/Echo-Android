@@ -39,8 +39,8 @@ if (fs.existsSync(gradlePath)) {
   const keystorePath = path.join('android', 'app', 'echo-release.keystore');
   if (fs.existsSync(keystorePath) && !gradle.includes('signingConfigs')) {
     gradle = gradle.replace(
-      /buildTypes\s*\{\s*release\s*\{/,
-      `signingConfigs {\n        release {\n            storeFile file('echo-release.keystore')\n            storePassword 'EchoFrontier2026!'\n            keyAlias 'echo-key'\n            keyPassword 'EchoFrontier2026!'\n        }\n    }\n    buildTypes {\n        release {\n            signingConfig signingConfigs.release`
+      /buildTypes\s*\{/,
+      `signingConfigs {\n        debug {\n            storeFile file('echo-release.keystore')\n            storePassword 'EchoFrontier2026!'\n            keyAlias 'echo-key'\n            keyPassword 'EchoFrontier2026!'\n            v1SigningEnabled true\n            v2SigningEnabled true\n        }\n    }\n    buildTypes {\n        debug {\n            signingConfig signingConfigs.debug\n        }`
     );
   }
   fs.writeFileSync(gradlePath, gradle, 'utf8');
