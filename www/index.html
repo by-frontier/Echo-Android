@@ -1805,6 +1805,840 @@
             padding: 2px 4px;
         }
     </style>
+
+    <style id="echo-modern-upgrade">
+        :root {
+            --ease-pro: cubic-bezier(0.22, 1, 0.36, 1);
+            --radius-card: 18px;
+            --radius-ctrl: 15px;
+            --radius-btn: 12px;
+        }
+
+        /* ====== NOĆ THEME: Deep Midnight + Luminous Arctic Glass ====== */
+        body:not(.theme-dan) {
+            background: radial-gradient(circle at 50% 0%, #10203d 0%, #09101f 58%, #060b16 100%) !important;
+        }
+        body:not(.theme-dan) .top-zone {
+            background:
+                radial-gradient(ellipse 80% 55% at 50% -10%, rgba(56, 189, 248, 0.16) 0%, transparent 72%),
+                linear-gradient(180deg, #0c1528 0%, #0a1222 100%) !important;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.22) !important;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
+            padding: 18px 16px 14px !important;
+        }
+        body:not(.theme-dan) .bottom-zone {
+            background: transparent !important;
+            padding: 20px 16px 34px !important;
+        }
+
+        body:not(.theme-dan) .top-pill-btn {
+            height: 38px !important;
+            border-radius: 999px !important;
+            padding: 0 13px !important;
+            background: rgba(20, 34, 58, 0.85) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border: 1px solid rgba(148, 163, 184, 0.26) !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+            transition: transform 0.2s var(--ease-pro), border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease !important;
+        }
+        body:not(.theme-dan) .top-pill-btn:hover {
+            border-color: rgba(56, 189, 248, 0.65) !important;
+            background: rgba(26, 46, 78, 0.95) !important;
+            box-shadow: 0 6px 18px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+            transform: translateY(-1px);
+        }
+
+        body:not(.theme-dan) .dropdown-trigger,
+        body:not(.theme-dan) textarea,
+        body:not(.theme-dan) .alarm-box,
+        body:not(.theme-dan) .search-input,
+        body:not(.theme-dan) .filter-trigger,
+        body:not(.theme-dan) .notes-group-header {
+            background: linear-gradient(155deg, rgba(24, 42, 72, 0.92) 0%, rgba(15, 28, 52, 0.96) 100%) !important;
+            border: 1px solid rgba(56, 189, 248, 0.34) !important;
+            border-radius: var(--radius-ctrl) !important;
+            color: #f1f5f9 !important;
+            box-shadow: 0 8px 22px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+            transition: transform 0.2s var(--ease-pro), border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease !important;
+        }
+        body:not(.theme-dan) .dropdown-trigger:hover,
+        body:not(.theme-dan) .filter-trigger:hover,
+        body:not(.theme-dan) .notes-group-header:hover {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 10px 26px rgba(14, 165, 233, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+            transform: translateY(-1px);
+        }
+        body:not(.theme-dan) textarea:focus,
+        body:not(.theme-dan) .search-input:focus {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22), 0 10px 28px rgba(2, 6, 23, 0.42) !important;
+        }
+        body:not(.theme-dan) .empty-state {
+            background: rgba(19, 32, 56, 0.65) !important;
+            border: 1px dashed rgba(56, 189, 248, 0.32) !important;
+            border-radius: var(--radius-card) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+        }
+        body:not(.theme-dan) .dropdown-menu {
+            border-radius: var(--radius-card) !important;
+            border: 1px solid rgba(56, 189, 248, 0.34) !important;
+            background: rgba(15, 26, 46, 0.96) !important;
+            backdrop-filter: blur(16px) !important;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        /* ====== DAN THEME: Crisp Daylight + Soft Emerald Elevation ====== */
+        body.theme-dan .top-zone {
+            background:
+                radial-gradient(ellipse 85% 60% at 50% -15%, rgba(34, 197, 94, 0.09) 0%, transparent 72%),
+                #ffffff !important;
+            border-bottom: 1px solid #d1fae5 !important;
+            box-shadow: 0 10px 30px rgba(6, 78, 59, 0.06) !important;
+            padding: 18px 16px 40px !important;
+        }
+        body.theme-dan .bottom-zone {
+            background: linear-gradient(180deg, #f2fcf6 0%, #f8fdf9 65%, #ffffff 100%) !important;
+            padding: 20px 16px 156px !important;
+        }
+        body.theme-dan .top-pill-btn {
+            height: 38px !important;
+            border-radius: 999px !important;
+            padding: 0 13px !important;
+            background: #ffffff !important;
+            border: 1px solid #bbf7d0 !important;
+            box-shadow: 0 4px 12px rgba(6, 78, 59, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+            transition: transform 0.2s var(--ease-pro), border-color 0.2s ease, box-shadow 0.2s ease !important;
+        }
+        body.theme-dan .top-pill-btn:hover {
+            border-color: #16a34a !important;
+            box-shadow: 0 6px 18px rgba(22, 163, 74, 0.14) !important;
+            transform: translateY(-1px);
+        }
+        body.theme-dan .dropdown-trigger,
+        body.theme-dan textarea,
+        body.theme-dan .alarm-box,
+        body.theme-dan .search-input,
+        body.theme-dan .filter-trigger,
+        body.theme-dan .notes-group-header {
+            background: #ffffff !important;
+            border: 1px solid #d1fae5 !important;
+            border-radius: var(--radius-ctrl) !important;
+            box-shadow: 0 6px 18px rgba(6, 78, 59, 0.055), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+            transition: transform 0.2s var(--ease-pro), border-color 0.22s ease, box-shadow 0.22s ease !important;
+        }
+        body.theme-dan .dropdown-trigger:hover,
+        body.theme-dan .filter-trigger:hover,
+        body.theme-dan .notes-group-header:hover {
+            border-color: #22c55e !important;
+            box-shadow: 0 10px 24px rgba(22, 163, 74, 0.11) !important;
+            transform: translateY(-1px);
+        }
+        body.theme-dan textarea:focus,
+        body.theme-dan .search-input:focus {
+            border-color: #16a34a !important;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15), 0 8px 22px rgba(6, 78, 59, 0.08) !important;
+        }
+        body.theme-dan .dropdown-menu {
+            border-radius: var(--radius-card) !important;
+            border: 1px solid #bbf7d0 !important;
+            box-shadow: 0 18px 38px rgba(6, 78, 59, 0.14) !important;
+        }
+        body.theme-dan .empty-state {
+            background: rgba(255, 255, 255, 0.92) !important;
+            border: 1px dashed #a7f3d0 !important;
+            border-radius: var(--radius-card) !important;
+        }
+
+        /* ====== SYMMETRICAL CONTROLS, SLIDING SHEEN & MODERN SPACING ====== */
+        .top-pill-btn:active,
+        .dropdown-trigger:active,
+        .filter-trigger:active,
+        .notes-group-header:active,
+        .backup-footer-btn:active,
+        .act-btn:active {
+            transform: scale(0.96) !important;
+        }
+
+        .dropdown-trigger {
+            padding: 12px 15px !important;
+            min-height: 58px !important;
+        }
+        textarea {
+            padding: 14px 62px 14px 15px !important;
+            height: 100px !important;
+            border-radius: var(--radius-ctrl) !important;
+            line-height: 1.5 !important;
+        }
+
+        /* Modern Sliding Sheen on Primary Action Buttons */
+        .btn-save,
+        .dict-fab,
+        .planner-add-btn {
+            position: relative !important;
+            overflow: hidden !important;
+            transition: transform 0.2s var(--ease-pro), box-shadow 0.25s ease, filter 0.2s ease !important;
+        }
+        .btn-save::after,
+        .planner-add-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+            transform: skewX(-20deg);
+            transition: left 0.55s var(--ease-pro);
+            pointer-events: none;
+        }
+        .btn-save:hover::after,
+        .planner-add-btn:hover::after {
+            left: 140%;
+        }
+
+        .alarm-save-row {
+            gap: 12px !important;
+            margin-top: 12px !important;
+        }
+        .alarm-box,
+        .btn-save {
+            height: 56px !important;
+            border-radius: var(--radius-ctrl) !important;
+        }
+        .btn-save {
+            background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 55%, #0284c7 100%) !important;
+            border: 1px solid rgba(186, 230, 253, 0.48) !important;
+            box-shadow: 0 8px 22px rgba(2, 132, 199, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+            letter-spacing: 0.01em !important;
+        }
+        .btn-save:hover {
+            filter: brightness(1.06) !important;
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(2, 132, 199, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+        }
+        .btn-save:active { transform: scale(0.97) !important; }
+
+        body.theme-dan .btn-save {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 60%, #15803d 100%) !important;
+            border: 1px solid rgba(187, 247, 208, 0.55) !important;
+            box-shadow: 0 8px 22px rgba(22, 163, 74, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+        }
+        body.theme-dan .btn-save:hover {
+            box-shadow: 0 12px 26px rgba(22, 163, 74, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+        }
+
+        .dict-fab {
+            position: absolute !important;
+            right: 11px !important;
+            width: 44px !important;
+            height: 44px !important;
+            border-radius: 13px !important;
+            border: 1px solid rgba(186, 230, 253, 0.55) !important;
+            box-shadow: 0 6px 18px rgba(2, 132, 199, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+        }
+        body.theme-dan .dict-fab {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+            border-color: rgba(187, 247, 208, 0.65) !important;
+            box-shadow: 0 6px 18px rgba(22, 163, 74, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+        }
+
+        /* Symmetrical Search & Filter */
+        .tools-grid {
+            gap: 12px !important;
+            margin-bottom: 18px !important;
+        }
+        .search-input,
+        .filter-trigger {
+            height: 46px !important;
+            border-radius: 14px !important;
+        }
+
+        /* Modern Note Cards with Inset Pill Accent Bar */
+        .note-card {
+            position: relative !important;
+            border-radius: var(--radius-card) !important;
+            border: 1px solid rgba(203, 213, 225, 0.85) !important;
+            border-left: 1px solid rgba(203, 213, 225, 0.85) !important;
+            padding: 16px 16px 14px 20px !important;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+            transition: transform 0.2s var(--ease-pro), box-shadow 0.22s ease !important;
+            overflow: hidden;
+        }
+        body:not(.theme-dan) .note-card {
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28) !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
+        }
+        .note-card::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 14px;
+            bottom: 14px;
+            width: 4px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+        }
+        .note-card.obaveza::before {
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+        }
+        .note-card.podsetnik::before {
+            background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+        }
+        .note-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12) !important;
+        }
+
+        .badge,
+        .alarm-pill {
+            border-radius: 999px !important;
+            padding: 4px 10px !important;
+            letter-spacing: 0.04em !important;
+        }
+        .act-btn {
+            border-radius: 10px !important;
+            padding: 6px 11px !important;
+            transition: transform 0.15s var(--ease-pro), background 0.18s ease, border-color 0.18s ease !important;
+        }
+        .act-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* Modern Symmetrical Footer Buttons & by FRONTIER */
+        .backup-footer-bar {
+            padding-top: 16px !important;
+            border-top: 1px solid rgba(56, 189, 248, 0.18) !important;
+        }
+        body.theme-dan .backup-footer-bar {
+            border-top-color: rgba(22, 163, 74, 0.18) !important;
+        }
+        .backup-footer-btn {
+            width: 36px !important;
+            height: 36px !important;
+            border-radius: 11px !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+            transition: transform 0.2s var(--ease-pro), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+        }
+        .backup-footer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(56, 189, 248, 0.22) !important;
+        }
+        body.theme-dan .backup-footer-btn {
+            box-shadow: 0 4px 10px rgba(6, 78, 59, 0.06) !important;
+            border-color: #d1fae5 !important;
+        }
+        body.theme-dan .backup-footer-btn:hover {
+            box-shadow: 0 6px 14px rgba(22, 163, 74, 0.14) !important;
+        }
+
+        /* Modern Modals & Dropdown Slide Animation */
+        .dropdown-menu {
+            transition: max-height 0.26s var(--ease-pro), opacity 0.22s ease, transform 0.24s var(--ease-pro) !important;
+        }
+        .modal-overlay {
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+        }
+        .planner-box,
+        .time-wheel-card {
+            border-radius: 24px !important;
+            box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45) !important;
+        }
+    
+        /* ====== BLAGO POJAČANI OKVIRI DUGMADI U DAN REŽIMU ====== */
+        body.theme-dan .top-pill-btn {
+            border: 1.4px solid #86efac !important;
+            box-shadow: 0 4px 12px rgba(6, 78, 59, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+        }
+        body.theme-dan .top-pill-btn:hover {
+            border-color: #16a34a !important;
+        }
+        body.theme-dan .dropdown-trigger,
+        body.theme-dan textarea,
+        body.theme-dan .alarm-box,
+        body.theme-dan .search-input,
+        body.theme-dan .filter-trigger,
+        body.theme-dan .notes-group-header {
+            border: 1.4px solid #86efac !important;
+            box-shadow: 0 6px 18px rgba(6, 78, 59, 0.07), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+        }
+        body.theme-dan .dropdown-trigger:hover,
+        body.theme-dan .filter-trigger:hover,
+        body.theme-dan .notes-group-header:hover {
+            border-color: #16a34a !important;
+        }
+        body.theme-dan .btn-save,
+        body.theme-dan .planner-add-btn {
+            border: 1.5px solid #4ade80 !important;
+            box-shadow: 0 8px 22px rgba(22, 163, 74, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+        }
+        body.theme-dan .dict-fab {
+            border: 1.5px solid #4ade80 !important;
+            box-shadow: 0 6px 18px rgba(22, 163, 74, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+        }
+        body.theme-dan .btn-delete-all,
+        body.theme-dan .backup-footer-btn {
+            border: 1.4px solid #86efac !important;
+            box-shadow: 0 4px 10px rgba(6, 78, 59, 0.08) !important;
+        }
+        body.theme-dan .btn-delete-all:hover,
+        body.theme-dan .backup-footer-btn:hover {
+            border-color: #16a34a !important;
+        }
+        body.theme-dan .act-btn {
+            border: 1.25px solid #94a3b8 !important;
+        }
+        body.theme-dan .act-btn.del {
+            border: 1.25px solid #f87171 !important;
+        }
+
+        /* ====== MODERNI PADALJUĆI MENI ZA BRISANJE ====== */
+        @keyframes deleteDropIn {
+            from { opacity: 0; transform: translateY(-8px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .planner-mini-prompt {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-radius: 14px !important;
+            padding: 11px 13px !important;
+            margin-top: -2px !important;
+            margin-bottom: 12px !important;
+            font-size: 0.82rem !important;
+            font-weight: 700 !important;
+            line-height: 1.35 !important;
+            position: relative !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+        }
+        .planner-mini-prompt.open {
+            display: flex !important;
+            animation: deleteDropIn 0.22s var(--ease-pro) !important;
+        }
+        .note-item-prompt,
+        .agenda-item-prompt {
+            margin-top: -6px !important;
+            margin-bottom: 12px !important;
+        }
+        body:not(.theme-dan) .planner-mini-prompt {
+            background: linear-gradient(155deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%) !important;
+            border: 1px solid rgba(248, 113, 113, 0.45) !important;
+            color: #f8fafc !important;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(248, 113, 113, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+        }
+        body.theme-dan .planner-mini-prompt {
+            background: linear-gradient(155deg, #fff5f5 0%, #ffffff 100%) !important;
+            border: 1px solid #fecaca !important;
+            color: #0f172a !important;
+            box-shadow: 0 10px 24px rgba(153, 27, 27, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+        }
+        .planner-box .planner-mini-prompt {
+            background: linear-gradient(155deg, #fff5f5 0%, #ffffff 100%) !important;
+            border: 1px solid #fecaca !important;
+            color: #0f172a !important;
+            box-shadow: 0 10px 22px rgba(153, 27, 27, 0.08) !important;
+        }
+        .planner-mini-prompt-text {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            min-width: 0 !important;
+        }
+        .planner-mini-prompt-text::before {
+            content: '!';
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            background: rgba(239, 68, 68, 0.16);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.78rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+        .planner-mini-prompt-actions {
+            display: flex !important;
+            gap: 6px !important;
+            flex-shrink: 0 !important;
+        }
+        .planner-mini-btn {
+            height: 32px !important;
+            padding: 0 12px !important;
+            border-radius: 10px !important;
+            font-size: 0.76rem !important;
+            font-weight: 800 !important;
+            cursor: pointer !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            transition: transform 0.16s var(--ease-pro), filter 0.18s ease, background 0.18s ease, border-color 0.18s ease !important;
+        }
+        .planner-mini-btn:active { transform: scale(0.95) !important; }
+        body:not(.theme-dan) .planner-mini-btn:not(.danger) {
+            background: rgba(148, 163, 184, 0.16) !important;
+            color: #e2e8f0 !important;
+            border: 1px solid rgba(148, 163, 184, 0.32) !important;
+        }
+        body:not(.theme-dan) .planner-mini-btn:not(.danger):hover {
+            background: rgba(148, 163, 184, 0.26) !important;
+            border-color: #cbd5e1 !important;
+        }
+        body.theme-dan .planner-mini-btn:not(.danger),
+        .planner-box .planner-mini-btn:not(.danger) {
+            background: #f8fafc !important;
+            color: #334155 !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        body.theme-dan .planner-mini-btn:not(.danger):hover,
+        .planner-box .planner-mini-btn:not(.danger):hover {
+            background: #f1f5f9 !important;
+        }
+        .planner-mini-btn.danger {
+            background: linear-gradient(135deg, #f87171 0%, #dc2626 100%) !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(254, 202, 202, 0.5) !important;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.32) !important;
+        }
+        .planner-mini-btn.danger:hover {
+            filter: brightness(1.06) !important;
+            transform: translateY(-1px) !important;
+        }
+
+        /* ====== 4 FINA PRO UNAPREĐENJA ====== */
+        /* 1. Moderno prazno stanje (Empty state) */
+        .empty-state {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            padding: 36px 22px !important;
+        }
+        .empty-state-ico {
+            width: 54px;
+            height: 54px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+            background: rgba(56, 189, 248, 0.14);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.34);
+            box-shadow: 0 8px 22px rgba(56, 189, 248, 0.16);
+        }
+        body.theme-dan .empty-state-ico {
+            background: #f0fdf4;
+            color: #16a34a;
+            border-color: #bbf7d0;
+            box-shadow: 0 8px 20px rgba(22, 163, 74, 0.12);
+        }
+        .empty-state-title {
+            font-size: 0.96rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: var(--top-text);
+        }
+        .empty-state-sub {
+            font-size: 0.8rem;
+            font-weight: 500;
+            opacity: 0.82;
+            max-width: 260px;
+            line-height: 1.45;
+        }
+
+        /* 2. Čistija tipografija i komfornija dugmad na karticama beleški */
+        .note-card .note-text {
+            font-size: 0.97rem !important;
+            line-height: 1.54 !important;
+            letter-spacing: -0.005em !important;
+            margin-bottom: 12px !important;
+        }
+        .note-card .note-date {
+            font-size: 0.72rem !important;
+            letter-spacing: 0.01em !important;
+            opacity: 0.85 !important;
+        }
+        .note-card .note-actions {
+            gap: 8px !important;
+            padding-top: 11px !important;
+        }
+        .note-card .act-btn {
+            min-height: 32px !important;
+            padding: 6px 12px !important;
+            font-size: 0.76rem !important;
+            font-weight: 750 !important;
+        }
+
+        /* 3. Glatkiji prelaz Noć <-> Dan i dvostruki svetleći prsten oko mikrofona */
+        body,
+        .top-zone,
+        .bottom-zone {
+            transition: background 0.35s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.3s ease !important;
+        }
+        @keyframes pulseDictPro {
+            0% { transform: translateY(-50%) scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.58), 0 0 0 0 rgba(56, 189, 248, 0.28); }
+            70% { transform: translateY(-50%) scale(1.06); box-shadow: 0 0 0 8px rgba(56, 189, 248, 0), 0 0 0 16px rgba(56, 189, 248, 0); }
+            100% { transform: translateY(-50%) scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0), 0 0 0 0 rgba(56, 189, 248, 0); }
+        }
+        @keyframes pulseDictProDan {
+            0% { transform: translateY(-50%) scale(1); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.52), 0 0 0 0 rgba(22, 163, 74, 0.24); }
+            70% { transform: translateY(-50%) scale(1.06); box-shadow: 0 0 0 8px rgba(22, 163, 74, 0), 0 0 0 16px rgba(22, 163, 74, 0); }
+            100% { transform: translateY(-50%) scale(1); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0), 0 0 0 0 rgba(22, 163, 74, 0); }
+        }
+        .dict-fab.recording {
+            animation: pulseDictPro 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite !important;
+        }
+        body.theme-dan .dict-fab.recording {
+            animation: pulseDictProDan 1.25s cubic-bezier(0.22, 1, 0.36, 1) infinite !important;
+        }
+
+        /* 4. Ujednačeni mini-detalji i disanje hedera */
+        .top-brand-logo-wrap {
+            margin-top: 12px !important;
+            margin-bottom: 12px !important;
+        }
+        .header-actions {
+            gap: 8px !important;
+        }
+
+        /* ====== POPRAVKA KONTRASTA U PLANERU (NOĆ REŽIM) ====== */
+        .planner-box .dropdown-menu,
+        body:not(.theme-dan) .planner-box .dropdown-menu {
+            background: #ffffff !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 14px !important;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        .planner-box .dropdown-item,
+        body:not(.theme-dan) .planner-box .dropdown-item {
+            background: transparent !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+        }
+        .planner-box .dropdown-item:last-child,
+        body:not(.theme-dan) .planner-box .dropdown-item:last-child {
+            border-bottom: none !important;
+        }
+        .planner-box .dropdown-item .item-title,
+        body:not(.theme-dan) .planner-box .dropdown-item .item-title {
+            color: #0f172a !important;
+        }
+        .planner-box .dropdown-item:hover,
+        .planner-box .dropdown-item.active,
+        body:not(.theme-dan) .planner-box .dropdown-item:hover,
+        body:not(.theme-dan) .planner-box .dropdown-item.active {
+            background: #e0f2fe !important;
+        }
+        .planner-box .dropdown-item.active .item-title,
+        body:not(.theme-dan) .planner-box .dropdown-item.active .item-title {
+            color: #0369a1 !important;
+        }
+        body.theme-dan .planner-box .dropdown-item:hover,
+        body.theme-dan .planner-box .dropdown-item.active {
+            background: #dcfce7 !important;
+        }
+        body.theme-dan .planner-box .dropdown-item.active .item-title {
+            color: #15803d !important;
+        }
+
+        /* ====== NOĆ REŽIM: TAČAN IZGLED OKVIRA I DUGMADI SA SLIKE ====== */
+        body:not(.theme-dan) {
+            background: #1e293b !important;
+        }
+        body:not(.theme-dan) .top-zone {
+            background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%) !important;
+            border-bottom: 1.5px solid #334155 !important;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34) !important;
+        }
+        body:not(.theme-dan) .bottom-zone {
+            background: #1e293b !important;
+        }
+        body:not(.theme-dan) .top-pill-btn {
+            background: rgba(30, 41, 59, 0.92) !important;
+            color: #f8fafc !important;
+            border: 1.5px solid #475569 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+        }
+        body:not(.theme-dan) .top-pill-btn:hover {
+            border-color: #38bdf8 !important;
+            background: rgba(30, 41, 59, 1) !important;
+            box-shadow: 0 6px 16px rgba(56, 189, 248, 0.2) !important;
+        }
+        body:not(.theme-dan) .dropdown-trigger,
+        body:not(.theme-dan) textarea,
+        body:not(.theme-dan) .alarm-box,
+        body:not(.theme-dan) .search-input,
+        body:not(.theme-dan) .filter-trigger,
+        body:not(.theme-dan) .notes-group-header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #172554 100%) !important;
+            border: 1.5px solid #38bdf8 !important;
+            color: #e0f2fe !important;
+            box-shadow: 0 4px 16px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(125, 211, 252, 0.14) !important;
+        }
+        body:not(.theme-dan) .dropdown-trigger:hover,
+        body:not(.theme-dan) .filter-trigger:hover,
+        body:not(.theme-dan) .notes-group-header:hover {
+            border-color: #7dd3fc !important;
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.34), inset 0 1px 0 rgba(186, 230, 253, 0.2) !important;
+        }
+        body:not(.theme-dan) textarea:focus,
+        body:not(.theme-dan) .search-input:focus {
+            border-color: #7dd3fc !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.26), 0 6px 20px rgba(56, 189, 248, 0.28) !important;
+        }
+        body:not(.theme-dan) .btn-save,
+        body:not(.theme-dan) .planner-add-btn {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+            color: #ffffff !important;
+            border: 1.5px solid rgba(125, 211, 252, 0.65) !important;
+            box-shadow: 0 4px 16px rgba(2, 132, 199, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+        }
+        body:not(.theme-dan) .dict-fab {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+            color: #ffffff !important;
+            border: 1.5px solid rgba(125, 211, 252, 0.65) !important;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+        }
+        body:not(.theme-dan) .btn-delete-all,
+        body:not(.theme-dan) .backup-footer-btn {
+            background: rgba(148, 163, 184, 0.14) !important;
+            color: #cbd5e1 !important;
+            border: 1px solid rgba(148, 163, 184, 0.30) !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16) !important;
+        }
+        body:not(.theme-dan) .btn-delete-all:hover,
+        body:not(.theme-dan) .backup-footer-btn:hover {
+            background: rgba(148, 163, 184, 0.24) !important;
+            border-color: #38bdf8 !important;
+            color: #f8fafc !important;
+        }
+        body:not(.theme-dan) .notes-count {
+            background: rgba(255, 255, 255, 0.12) !important;
+            color: #f8fafc !important;
+            border: 1px solid rgba(148, 163, 184, 0.2) !important;
+        }
+        body:not(.theme-dan) .notes-group-count {
+            background: rgba(56, 189, 248, 0.14) !important;
+            color: #7dd3fc !important;
+            border: 1px solid rgba(56, 189, 248, 0.35) !important;
+        }
+
+        /* ====== POPRAVKA KANTICE/POTVRDE U PLANERU (NOĆ REŽIM) ====== */
+        .planner-box .planner-mini-prompt,
+        body:not(.theme-dan) .planner-box .planner-mini-prompt {
+            background: linear-gradient(155deg, #fff7f7 0%, #ffffff 100%) !important;
+            border: 1.5px solid #fecaca !important;
+            color: #0f172a !important;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        .planner-box .planner-mini-btn:not(.danger),
+        body:not(.theme-dan) .planner-box .planner-mini-btn:not(.danger) {
+            background: #f1f5f9 !important;
+            color: #0f172a !important;
+            border: 1.5px solid #cbd5e1 !important;
+            box-shadow: none !important;
+        }
+        .planner-box .planner-mini-btn:not(.danger):hover,
+        body:not(.theme-dan) .planner-box .planner-mini-btn:not(.danger):hover {
+            background: #e2e8f0 !important;
+            border-color: #94a3b8 !important;
+        }
+        .planner-box .planner-mini-btn.danger,
+        body:not(.theme-dan) .planner-box .planner-mini-btn.danger {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%) !important;
+            color: #ffffff !important;
+            border: 1px solid #fca5a5 !important;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28) !important;
+        }
+
+        /* ====== JOŠ MALO POJAČANI OKVIRI U DAN REŽIMU ====== */
+        body.theme-dan .top-pill-btn {
+            border: 1.7px solid #4ade80 !important;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+        }
+        body.theme-dan .top-pill-btn:hover {
+            border-color: #16a34a !important;
+            box-shadow: 0 6px 18px rgba(22, 163, 74, 0.22) !important;
+        }
+        body.theme-dan .dropdown-trigger,
+        body.theme-dan textarea,
+        body.theme-dan .alarm-box,
+        body.theme-dan .search-input,
+        body.theme-dan .filter-trigger,
+        body.theme-dan .notes-group-header {
+            border: 1.7px solid #4ade80 !important;
+            box-shadow: 0 6px 18px rgba(22, 163, 74, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+        }
+        body.theme-dan .dropdown-trigger:hover,
+        body.theme-dan .filter-trigger:hover,
+        body.theme-dan .notes-group-header:hover {
+            border-color: #16a34a !important;
+            box-shadow: 0 8px 22px rgba(22, 163, 74, 0.18) !important;
+        }
+        body.theme-dan .btn-save,
+        body.theme-dan .planner-add-btn {
+            border: 1.8px solid #15803d !important;
+            box-shadow: 0 8px 22px rgba(22, 163, 74, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+        }
+        body.theme-dan .dict-fab {
+            border: 1.8px solid #15803d !important;
+            box-shadow: 0 6px 18px rgba(22, 163, 74, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+        }
+        body.theme-dan .btn-delete-all,
+        body.theme-dan .backup-footer-btn {
+            border: 1.7px solid #4ade80 !important;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.12) !important;
+        }
+        body.theme-dan .btn-delete-all:hover,
+        body.theme-dan .backup-footer-btn:hover {
+            border-color: #16a34a !important;
+        }
+        body.theme-dan .act-btn {
+            border: 1.4px solid #64748b !important;
+        }
+        body.theme-dan .act-btn.del {
+            border: 1.4px solid #ef4444 !important;
+        }
+
+        /* ====== FIKSIRAN TEKST U POLJU ZA UNOS + BEZ PRAZNOG OKVIRA ====== */
+        .input-box textarea#noteInput {
+            height: 106px !important;
+            min-height: 106px !important;
+            max-height: 106px !important;
+            resize: none !important;
+            overflow-y: auto !important;
+            padding: 15px 62px 15px 15px !important;
+            line-height: 1.48 !important;
+            overscroll-behavior: none !important;
+            touch-action: manipulation !important;
+        }
+        .input-box textarea#noteInput:placeholder-shown {
+            overflow-y: hidden !important;
+        }
+        #plannerText.listening {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28) !important;
+        }
+        body.theme-dan #plannerText.listening {
+            border-color: #16a34a !important;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.24) !important;
+        }
+        .empty-state {
+            display: none !important;
+        }
+</style>
+
 </head>
 <body>
 
@@ -1957,6 +2791,10 @@
                 </div>
             </div>
 
+            <div id="notesClearPrompt" class="planner-mini-prompt" role="status" aria-live="polite" style="margin-bottom: 12px;">
+                <span id="notesClearPromptText" class="planner-mini-prompt-text"></span>
+                <div id="notesClearPromptActions" class="planner-mini-prompt-actions"></div>
+            </div>
             <div class="tools-grid">
                 <input type="text" id="searchInput" class="search-input" placeholder="🔍 Pretraži..." oninput="renderNotes()">
 
@@ -1982,10 +2820,6 @@
                 </div>
             </div>
 
-            <div id="notesClearPrompt" class="planner-mini-prompt" role="status" aria-live="polite" style="margin-bottom: 12px;">
-                <span id="notesClearPromptText" class="planner-mini-prompt-text"></span>
-                <div id="notesClearPromptActions" class="planner-mini-prompt-actions"></div>
-            </div>
             <div id="notesList"></div>
             <div class="backup-footer-bar">
                 <div class="backup-footer-stack">
@@ -2637,6 +3471,8 @@
         let capLastCommittedSegment = '';
         let capLastCommitAt = 0;
         let capRestartTimer = null;
+        let capStopPromise = null;
+        let capEmptyRestarts = 0;
 
         async function initCapacitorBridge() {
             if (!isNativeCap) return;
@@ -2685,6 +3521,7 @@
                             return;
                         }
                         capGotSpeech = true;
+                        capEmptyRestarts = 0;
                         capCurrentSegment = text;
                         capLastSpeechAt = Date.now();
                         const combined = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
@@ -2696,16 +3533,20 @@
                             autoDetectTime();
                         }
                     });
-                    const scheduleCapRestart = (delayMs = 160, retry = 0) => {
+                    const scheduleCapRestart = (delayMs = 220, retry = 0) => {
                         if (capRestartTimer) clearTimeout(capRestartTimer);
-                        capRestartTimer = setTimeout(() => {
+                        capRestartTimer = setTimeout(async () => {
                             if (!isDictating) return;
+                            if (capStopPromise) {
+                                try { await capStopPromise; } catch (e) {}
+                                if (!isDictating) return;
+                            }
                             capSessionActive = true;
                             CapSpeech.start({ language: currentLang === 'en' ? 'en-US' : 'sr-RS', maxResults: 1, partialResults: true, popup: false }).catch(() => {
                                 capSessionActive = false;
                                 if (!isDictating) return;
                                 if (retry < 5) {
-                                    scheduleCapRestart(450, retry + 1);
+                                    scheduleCapRestart(500, retry + 1);
                                 } else {
                                     stopAllDictation();
                                 }
@@ -2715,6 +3556,7 @@
                     CapSpeech.addListener('listeningState', state => {
                         if (state && state.status === 'stopped' && isDictating) {
                             capSessionActive = false;
+                            const hadSegment = Boolean(capCurrentSegment);
                             if (capCurrentSegment) {
                                 if (!capLastCommittedSegment || capCurrentSegment.toLowerCase() !== capLastCommittedSegment.toLowerCase() || (Date.now() - capLastCommitAt) >= 1200) {
                                     baseNoteText = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
@@ -2723,8 +3565,17 @@
                                 }
                                 capCurrentSegment = '';
                             }
-                            // Ostaje stalno uključen bez obzira na dužinu pauze dok korisnik ne pritisne Stop
-                            scheduleCapRestart(160, 0);
+                            if (hadSegment) {
+                                capEmptyRestarts = 0;
+                                scheduleCapRestart(220, 0);
+                            } else {
+                                capEmptyRestarts += 1;
+                                if (capEmptyRestarts > 20) {
+                                    stopAllDictation();
+                                    return;
+                                }
+                                scheduleCapRestart(600, 0);
+                            }
                         }
                     });
                 } catch (err) {
@@ -2827,6 +3678,8 @@
         function stopAllDictation() {
             const mainBox = document.getElementById('mainInputBox');
             if (mainBox) mainBox.classList.remove('listening');
+            const plBox = document.getElementById('plannerText');
+            if (plBox) plBox.classList.remove('listening');
             isDictating = false;
             try { if (recognition) recognition.stop(); } catch (err) {}
             if (capRestartTimer) { clearTimeout(capRestartTimer); capRestartTimer = null; }
@@ -2839,7 +3692,7 @@
                 }
                 capCurrentSegment = '';
             }
-            if (CapSpeech) { try { CapSpeech.stop().catch(() => {}); } catch (err) {} }
+            if (CapSpeech) { try { const p = CapSpeech.stop().catch(() => {}); capStopPromise = p; p.finally(() => { if (capStopPromise === p) capStopPromise = null; }); } catch (err) {} }
             const mBtn = document.getElementById('dictBtn');
             const pBtn = document.getElementById('plannerDictBtn');
             if (mBtn) { mBtn.classList.remove('recording'); mBtn.innerHTML = DICT_ICON_SVG; }
@@ -2887,11 +3740,15 @@
                         capCurrentSegment = '';
                         capLastCommittedSegment = '';
                         capLastCommitAt = 0;
+                        if (capRestartTimer) { clearTimeout(capRestartTimer); capRestartTimer = null; }
+                        if (capStopPromise) { try { await capStopPromise; } catch (e) {} await new Promise(r => setTimeout(r, 120)); }
+                        if (!isDictating) return;
+                        capEmptyRestarts = 0;
                         capSessionActive = true;
                         await CapSpeech.start({ language: currentLang === 'en' ? 'en-US' : 'sr-RS', maxResults: 1, partialResults: true, popup: false });
                     } catch (err) {
                         stopAllDictation();
-                        status.innerText = '⚠️ Diktiranje nije dostupno — koristi mikrofon na tastaturi.';
+                        status.innerText = t('statusSpeechUnavailable');
                     }
                 })();
                 return;
@@ -2957,14 +3814,18 @@
                         }
                         btn.classList.add('recording');
                         btn.innerHTML = STOP_ICON_SVG;
-                        const mainBox = document.getElementById('mainInputBox');
-                        if (mainBox) mainBox.classList.add('listening');
+                        const plBox = document.getElementById('plannerText');
+                        if (plBox) plBox.classList.add('listening');
                         capDictationStartedAt = Date.now();
                         capLastSpeechAt = Date.now();
                         capGotSpeech = false;
                         capCurrentSegment = '';
                         capLastCommittedSegment = '';
                         capLastCommitAt = 0;
+                        if (capRestartTimer) { clearTimeout(capRestartTimer); capRestartTimer = null; }
+                        if (capStopPromise) { try { await capStopPromise; } catch (e) {} await new Promise(r => setTimeout(r, 120)); }
+                        if (!isDictating) return;
+                        capEmptyRestarts = 0;
                         capSessionActive = true;
                         await CapSpeech.start({ language: currentLang === 'en' ? 'en-US' : 'sr-RS', maxResults: 1, partialResults: true, popup: false });
                     } catch (err) {
@@ -2995,8 +3856,8 @@
                 recognition.start();
                 btn.classList.add('recording');
                 btn.innerHTML = STOP_ICON_SVG;
-                const mainBox = document.getElementById('mainInputBox');
-                if (mainBox) mainBox.classList.add('listening');
+                const plBox = document.getElementById('plannerText');
+                if (plBox) plBox.classList.add('listening');
             } catch (err) {
                 stopAllDictation();
                 alert(t('statusStartErr'));
@@ -3812,7 +4673,7 @@
                 document.getElementById('notesCount').innerText = formatCountLabel(filtered.length);
 
                 if (filtered.length === 0) {
-                    list.innerHTML = `<div class="empty-state">${t('emptyState')}</div>`;
+                    list.innerHTML = '';
                     return;
                 }
 
