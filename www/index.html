@@ -3480,6 +3480,16 @@
         let lastInterimTranscript = '';
         let isProgrammaticDictWrite = false;
 
+        async function awaitCapStop() {
+            const p = capStopPromise;
+            if (!p) return;
+            await Promise.race([
+                p.catch(() => {}),
+                new Promise(r => setTimeout(r, 600))
+            ]);
+            if (capStopPromise === p) capStopPromise = null;
+        }
+
         async function initCapacitorBridge() {
             if (!isNativeCap) return;
             if (CapLocalNotif) {
@@ -3537,7 +3547,7 @@
                         capRestartTimer = setTimeout(async () => {
                             if (!isDictating || expectedSession !== capSessionId) return;
                             if (capStopPromise) {
-                                try { await capStopPromise; } catch (e) {}
+                                await awaitCapStop();
                                 if (!isDictating || expectedSession !== capSessionId) return;
                             }
                             capAcceptingLatePartial = false;
@@ -3727,6 +3737,7 @@
 
         function stopAllDictation() {
             capSessionId += 1;
+            const wasCapActive = Boolean(capSessionActive || isDictating);
             const mainBox = document.getElementById('mainInputBox');
             if (mainBox) mainBox.classList.remove('listening');
             const plBox = document.getElementById('plannerText');
@@ -3747,7 +3758,16 @@
                 }
                 capCurrentSegment = '';
             }
-            if (CapSpeech) { try { const p = CapSpeech.stop().catch(() => {}); capStopPromise = p; p.finally(() => { if (capStopPromise === p) capStopPromise = null; }); } catch (err) {} }
+            if (CapSpeech && wasCapActive) {
+                try {
+                    const rawStop = CapSpeech.stop().catch(() => {});
+                    const p = Promise.race([rawStop, new Promise(r => setTimeout(r, 700))]);
+                    capStopPromise = p;
+                    p.finally(() => { if (capStopPromise === p) capStopPromise = null; });
+                } catch (err) {
+                    capStopPromise = null;
+                }
+            }
             const mBtn = document.getElementById('dictBtn');
             const pBtn = document.getElementById('plannerDictBtn');
             if (mBtn) { mBtn.classList.remove('recording'); mBtn.innerHTML = DICT_ICON_SVG; }
@@ -3803,8 +3823,8 @@
                         if (capRestartTimer) { clearTimeout(capRestartTimer); capRestartTimer = null; }
                         if (capCommitTimer) { clearTimeout(capCommitTimer); capCommitTimer = null; }
                         if (capStopPromise) {
-                            try { await capStopPromise; } catch (e) {}
-                            await new Promise(r => setTimeout(r, 250));
+                            await awaitCapStop();
+                            await new Promise(r => setTimeout(r, 150));
                         }
                         if (mySession !== capSessionId || !isDictating) return;
                         capEmptyRestarts = 0;
@@ -3907,8 +3927,8 @@
                         if (capRestartTimer) { clearTimeout(capRestartTimer); capRestartTimer = null; }
                         if (capCommitTimer) { clearTimeout(capCommitTimer); capCommitTimer = null; }
                         if (capStopPromise) {
-                            try { await capStopPromise; } catch (e) {}
-                            await new Promise(r => setTimeout(r, 250));
+                            await awaitCapStop();
+                            await new Promise(r => setTimeout(r, 150));
                         }
                         if (mySession !== capSessionId || !isDictating) return;
                         capEmptyRestarts = 0;
