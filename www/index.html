@@ -2742,7 +2742,7 @@
             </div>
 
             <div id="mainInputBox" class="input-box">
-                <textarea id="noteInput" placeholder="Izdiktiraj ili otkucaj (npr. 'Podseti me u 17 časova' ili '12. Januara u 18 časova zakaži...')" oninput="autoDetectTime()"></textarea>
+                <textarea id="noteInput" placeholder="Izdiktiraj ili otkucaj (npr. 'Podseti me u 17 časova' ili '12. Januara u 18 časova zakaži...')" oninput="syncDictationBaseFromInput('main');autoDetectTime()"></textarea>
                 <button id="dictBtn" type="button" class="dict-fab" onclick="toggleDictation()" title="Diktiraj tekst i podesi alarm" aria-label="Diktiraj tekst"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg></button>
             </div>
 
@@ -2871,7 +2871,7 @@
             <div class="planner-form">
                 <div class="planner-form-title" id="selectedDateLabel">Brzo zakaži za izabrani datum:</div>
                 <div class="planner-input-wrap">
-                    <input type="text" id="plannerText" class="planner-input-full" placeholder="Unesi ili diktiraj..." oninput="autoDetectPlannerTime()">
+                    <input type="text" id="plannerText" class="planner-input-full" placeholder="Unesi ili diktiraj..." oninput="syncDictationBaseFromInput('planner');autoDetectPlannerTime()">
                     <button type="button" id="plannerDictBtn" class="planner-dict-btn" onclick="togglePlannerDictation()" title="Diktiraj obavezu"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg></button>
                 </div>
                 <div class="planner-row-2">
@@ -3471,8 +3471,14 @@
         let capLastCommittedSegment = '';
         let capLastCommitAt = 0;
         let capRestartTimer = null;
+        let capCommitTimer = null;
         let capStopPromise = null;
         let capEmptyRestarts = 0;
+        let capSessionId = 0;
+        let capAcceptingLatePartial = false;
+        let webRestartTimer = null;
+        let lastInterimTranscript = '';
+        let isProgrammaticDictWrite = false;
 
         async function initCapacitorBridge() {
             if (!isNativeCap) return;
@@ -3514,68 +3520,73 @@
                 capSpeechListenerAttached = true;
                 try {
                     CapSpeech.addListener('partialResults', data => {
-                        if (!isDictating || !capSessionActive) return;
+                        if (!isDictating || (!capSessionActive && !capAcceptingLatePartial)) return;
                         const text = data && data.matches && data.matches[0] ? data.matches[0].trim() : '';
                         if (!text) return;
-                        if (capLastCommittedSegment && text.toLowerCase() === capLastCommittedSegment.toLowerCase() && (Date.now() - capLastCommitAt) < 1200) {
+                        if (capLastCommittedSegment && text.toLowerCase() === capLastCommittedSegment.toLowerCase() && (Date.now() - capLastCommitAt) < 500) {
                             return;
                         }
                         capGotSpeech = true;
                         capEmptyRestarts = 0;
                         capCurrentSegment = text;
                         capLastSpeechAt = Date.now();
-                        const combined = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
-                        if (dictationTarget === 'planner') {
-                            document.getElementById('plannerText').value = combined;
-                            autoDetectPlannerTime();
-                        } else {
-                            document.getElementById('noteInput').value = combined;
-                            autoDetectTime();
-                        }
+                        writeDictationValue(text);
                     });
-                    const scheduleCapRestart = (delayMs = 220, retry = 0) => {
+                    window._scheduleCapRestart = (delayMs = 450, retry = 0, expectedSession = capSessionId) => {
                         if (capRestartTimer) clearTimeout(capRestartTimer);
                         capRestartTimer = setTimeout(async () => {
-                            if (!isDictating) return;
+                            if (!isDictating || expectedSession !== capSessionId) return;
                             if (capStopPromise) {
                                 try { await capStopPromise; } catch (e) {}
-                                if (!isDictating) return;
+                                if (!isDictating || expectedSession !== capSessionId) return;
                             }
+                            capAcceptingLatePartial = false;
                             capSessionActive = true;
                             CapSpeech.start({ language: currentLang === 'en' ? 'en-US' : 'sr-RS', maxResults: 1, partialResults: true, popup: false }).catch(() => {
                                 capSessionActive = false;
-                                if (!isDictating) return;
+                                if (!isDictating || expectedSession !== capSessionId) return;
                                 if (retry < 5) {
-                                    scheduleCapRestart(500, retry + 1);
+                                    window._scheduleCapRestart(550 + retry * 150, retry + 1, expectedSession);
                                 } else {
                                     stopAllDictation();
+                                    const st = document.getElementById('status');
+                                    if (dictationTarget === 'planner') { alert(t('statusSpeechUnavailable')); }
+                                    else if (st) { st.innerText = t('statusSpeechUnavailable'); }
                                 }
                             });
                         }, delayMs);
                     };
                     CapSpeech.addListener('listeningState', state => {
                         if (state && state.status === 'stopped' && isDictating) {
+                            const mySession = capSessionId;
                             capSessionActive = false;
-                            const hadSegment = Boolean(capCurrentSegment);
-                            if (capCurrentSegment) {
-                                if (!capLastCommittedSegment || capCurrentSegment.toLowerCase() !== capLastCommittedSegment.toLowerCase() || (Date.now() - capLastCommitAt) >= 1200) {
-                                    baseNoteText = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
-                                    capLastCommittedSegment = capCurrentSegment;
-                                    capLastCommitAt = Date.now();
+                            capAcceptingLatePartial = true;
+                            if (capCommitTimer) clearTimeout(capCommitTimer);
+                            if (capRestartTimer) clearTimeout(capRestartTimer);
+                            capCommitTimer = setTimeout(() => {
+                                if (!isDictating || mySession !== capSessionId) return;
+                                capAcceptingLatePartial = false;
+                                const hadSegment = Boolean(capCurrentSegment);
+                                if (capCurrentSegment) {
+                                    if (!capLastCommittedSegment || capCurrentSegment.toLowerCase() !== capLastCommittedSegment.toLowerCase() || (Date.now() - capLastCommitAt) >= 500) {
+                                        baseNoteText = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
+                                        capLastCommittedSegment = capCurrentSegment;
+                                        capLastCommitAt = Date.now();
+                                    }
+                                    capCurrentSegment = '';
                                 }
-                                capCurrentSegment = '';
-                            }
-                            if (hadSegment) {
-                                capEmptyRestarts = 0;
-                                scheduleCapRestart(220, 0);
-                            } else {
-                                capEmptyRestarts += 1;
-                                if (capEmptyRestarts > 20) {
-                                    stopAllDictation();
-                                    return;
+                                if (hadSegment) {
+                                    capEmptyRestarts = 0;
+                                    window._scheduleCapRestart(280, 0, mySession);
+                                } else {
+                                    capEmptyRestarts += 1;
+                                    if (capEmptyRestarts > 20) {
+                                        stopAllDictation();
+                                        return;
+                                    }
+                                    window._scheduleCapRestart(570, 0, mySession);
                                 }
-                                scheduleCapRestart(600, 0);
-                            }
+                            }, 180);
                         }
                     });
                 } catch (err) {
@@ -3630,6 +3641,28 @@
             } catch (err) {}
         }
 
+        function writeDictationValue(activeText) {
+            const combined = [baseNoteText, (activeText || '').trim()].filter(Boolean).join(' ');
+            const el = document.getElementById(dictationTarget === 'planner' ? 'plannerText' : 'noteInput');
+            if (!el) return;
+            isProgrammaticDictWrite = true;
+            el.value = combined;
+            el.scrollTop = el.scrollHeight;
+            isProgrammaticDictWrite = false;
+            if (dictationTarget === 'planner') autoDetectPlannerTime();
+            else autoDetectTime();
+        }
+
+        function syncDictationBaseFromInput(target) {
+            if (!isDictating || isProgrammaticDictWrite || dictationTarget !== target) return;
+            const el = document.getElementById(target === 'planner' ? 'plannerText' : 'noteInput');
+            if (!el) return;
+            baseNoteText = el.value.trim();
+            finalizedTranscript = '';
+            lastInterimTranscript = '';
+            if (typeof capCurrentSegment !== 'undefined') capCurrentSegment = '';
+        }
+
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SpeechRecognition) {
             recognition = new SpeechRecognition();
@@ -3650,42 +3683,64 @@
                     }
                 }
                 if (finalChunk) finalizedTranscript += finalChunk;
-                const combined = [baseNoteText, (finalizedTranscript + interim).trim()].filter(Boolean).join(' ');
-                if (dictationTarget === 'planner') {
-                    document.getElementById('plannerText').value = combined;
-                    autoDetectPlannerTime();
-                } else {
-                    document.getElementById('noteInput').value = combined;
-                    autoDetectTime();
-                }
+                lastInterimTranscript = interim;
+                writeDictationValue(finalizedTranscript + interim);
             };
             recognition.onerror = (e) => {
                 if (isDictating && e.error !== 'no-speech' && e.error !== 'aborted') {
                     stopAllDictation();
-                    document.getElementById('status').innerText = t('statusSpeechUnavailable');
+                    if (dictationTarget === 'planner') alert(t('statusSpeechUnavailable'));
+                    else document.getElementById('status').innerText = t('statusSpeechUnavailable');
                 }
             };
+            const scheduleWebRestart = (delayMs = 320, retry = 0) => {
+                if (webRestartTimer) clearTimeout(webRestartTimer);
+                webRestartTimer = setTimeout(() => {
+                    if (!isDictating) return;
+                    try {
+                        recognition.lang = currentLang === 'en' ? 'en-US' : 'sr-RS';
+                        recognition.start();
+                    } catch (err) {
+                        if (retry < 3) {
+                            scheduleWebRestart(500 + retry * 150, retry + 1);
+                        } else {
+                            stopAllDictation();
+                            if (dictationTarget === 'planner') alert(t('statusSpeechUnavailable'));
+                            else document.getElementById('status').innerText = t('statusSpeechUnavailable');
+                        }
+                    }
+                }, delayMs);
+            };
             recognition.onend = () => {
-                if (isDictating) {
-                    try { recognition.lang = currentLang === 'en' ? 'en-US' : 'sr-RS';
-                recognition.start(); } catch (err) {}
+                if (!isDictating) return;
+                const pending = (finalizedTranscript + lastInterimTranscript).trim();
+                if (pending) {
+                    baseNoteText = [baseNoteText, pending].filter(Boolean).join(' ');
                 }
+                finalizedTranscript = '';
+                lastInterimTranscript = '';
+                scheduleWebRestart(320, 0);
             };
         }
 
         const PLANNER_DICT_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg>';
 
         function stopAllDictation() {
+            capSessionId += 1;
             const mainBox = document.getElementById('mainInputBox');
             if (mainBox) mainBox.classList.remove('listening');
             const plBox = document.getElementById('plannerText');
             if (plBox) plBox.classList.remove('listening');
             isDictating = false;
+            if (webRestartTimer) { clearTimeout(webRestartTimer); webRestartTimer = null; }
+            lastInterimTranscript = '';
             try { if (recognition) recognition.stop(); } catch (err) {}
             if (capRestartTimer) { clearTimeout(capRestartTimer); capRestartTimer = null; }
+            if (capCommitTimer) { clearTimeout(capCommitTimer); capCommitTimer = null; }
             capSessionActive = false;
+            capAcceptingLatePartial = false;
             if (capCurrentSegment) {
-                if (!capLastCommittedSegment || capCurrentSegment.toLowerCase() !== capLastCommittedSegment.toLowerCase() || (Date.now() - capLastCommitAt) >= 1200) {
+                if (!capLastCommittedSegment || capCurrentSegment.toLowerCase() !== capLastCommittedSegment.toLowerCase() || (Date.now() - capLastCommitAt) >= 500) {
                     baseNoteText = [baseNoteText, capCurrentSegment].filter(Boolean).join(' ');
                     capLastCommittedSegment = capCurrentSegment;
                     capLastCommitAt = Date.now();
@@ -3714,16 +3769,20 @@
                 dictationTarget = 'main';
                 baseNoteText = document.getElementById('noteInput').value.trim();
                 finalizedTranscript = '';
+                lastInterimTranscript = '';
+                const mySession = ++capSessionId;
                 isDictating = true;
                 (async () => {
                     try {
                         const avail = await CapSpeech.available();
+                        if (mySession !== capSessionId || !isDictating) return;
                         if (!avail || !avail.available) {
                             stopAllDictation();
                             status.innerText = t('statusGoogleSpeechUnavailable');
                             return;
                         }
                         const perm = await CapSpeech.requestPermissions();
+                        if (mySession !== capSessionId || !isDictating) return;
                         if (perm && perm.speechRecognition && perm.speechRecognition !== 'granted') {
                             stopAllDictation();
                             status.innerText = t('statusMicDenied');
@@ -3740,15 +3799,33 @@
                         capCurrentSegment = '';
                         capLastCommittedSegment = '';
                         capLastCommitAt = 0;
+                        capAcceptingLatePartial = false;
                         if (capRestartTimer) { clearTimeout(capRestartTimer); capRestartTimer = null; }
-                        if (capStopPromise) { try { await capStopPromise; } catch (e) {} await new Promise(r => setTimeout(r, 120)); }
-                        if (!isDictating) return;
+                        if (capCommitTimer) { clearTimeout(capCommitTimer); capCommitTimer = null; }
+                        if (capStopPromise) {
+                            try { await capStopPromise; } catch (e) {}
+                            await new Promise(r => setTimeout(r, 250));
+                        }
+                        if (mySession !== capSessionId || !isDictating) return;
                         capEmptyRestarts = 0;
                         capSessionActive = true;
-                        await CapSpeech.start({ language: currentLang === 'en' ? 'en-US' : 'sr-RS', maxResults: 1, partialResults: true, popup: false });
+                        try {
+                            await CapSpeech.start({ language: currentLang === 'en' ? 'en-US' : 'sr-RS', maxResults: 1, partialResults: true, popup: false });
+                        } catch (startErr) {
+                            capSessionActive = false;
+                            if (mySession !== capSessionId || !isDictating) return;
+                            if (typeof window._scheduleCapRestart === 'function') {
+                                window._scheduleCapRestart(400, 1, mySession);
+                            } else {
+                                stopAllDictation();
+                                status.innerText = t('statusSpeechUnavailable');
+                            }
+                        }
                     } catch (err) {
-                        stopAllDictation();
-                        status.innerText = t('statusSpeechUnavailable');
+                        if (mySession === capSessionId) {
+                            stopAllDictation();
+                            status.innerText = t('statusSpeechUnavailable');
+                        }
                     }
                 })();
                 return;
@@ -3797,16 +3874,20 @@
                 dictationTarget = 'planner';
                 baseNoteText = document.getElementById('plannerText').value.trim();
                 finalizedTranscript = '';
+                lastInterimTranscript = '';
+                const mySession = ++capSessionId;
                 isDictating = true;
                 (async () => {
                     try {
                         const avail = await CapSpeech.available();
+                        if (mySession !== capSessionId || !isDictating) return;
                         if (!avail || !avail.available) {
                             stopAllDictation();
                             alert(t('statusGoogleSpeechUnavailable'));
                             return;
                         }
                         const perm = await CapSpeech.requestPermissions();
+                        if (mySession !== capSessionId || !isDictating) return;
                         if (perm && perm.speechRecognition && perm.speechRecognition !== 'granted') {
                             stopAllDictation();
                             alert(t('statusMicDenied'));
@@ -3822,14 +3903,33 @@
                         capCurrentSegment = '';
                         capLastCommittedSegment = '';
                         capLastCommitAt = 0;
+                        capAcceptingLatePartial = false;
                         if (capRestartTimer) { clearTimeout(capRestartTimer); capRestartTimer = null; }
-                        if (capStopPromise) { try { await capStopPromise; } catch (e) {} await new Promise(r => setTimeout(r, 120)); }
-                        if (!isDictating) return;
+                        if (capCommitTimer) { clearTimeout(capCommitTimer); capCommitTimer = null; }
+                        if (capStopPromise) {
+                            try { await capStopPromise; } catch (e) {}
+                            await new Promise(r => setTimeout(r, 250));
+                        }
+                        if (mySession !== capSessionId || !isDictating) return;
                         capEmptyRestarts = 0;
                         capSessionActive = true;
-                        await CapSpeech.start({ language: currentLang === 'en' ? 'en-US' : 'sr-RS', maxResults: 1, partialResults: true, popup: false });
+                        try {
+                            await CapSpeech.start({ language: currentLang === 'en' ? 'en-US' : 'sr-RS', maxResults: 1, partialResults: true, popup: false });
+                        } catch (startErr) {
+                            capSessionActive = false;
+                            if (mySession !== capSessionId || !isDictating) return;
+                            if (typeof window._scheduleCapRestart === 'function') {
+                                window._scheduleCapRestart(400, 1, mySession);
+                            } else {
+                                stopAllDictation();
+                                alert(t('statusSpeechUnavailable'));
+                            }
+                        }
                     } catch (err) {
-                        stopAllDictation();
+                        if (mySession === capSessionId) {
+                            stopAllDictation();
+                            alert(t('statusSpeechUnavailable'));
+                        }
                     }
                 })();
                 return;
