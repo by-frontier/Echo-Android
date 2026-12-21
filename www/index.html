@@ -4331,8 +4331,8 @@
             // Relative times (SR + EN)
             if (/\bza\s+pola\s+sata\b|\bin\s+(?:a\s+)?half\s+(?:an\s+)?hour\b/.test(text)) return fmtFuture(30);
             if (/\bin\s+(?:a\s+)?quarter\s+(?:of\s+an\s+)?hour\b/.test(text)) return fmtFuture(15);
-            if (/\bza\s+(?:minut|minuta|min)\b|\bin\s+(?:a|one)\s+min(?:ute)?\b/.test(text)) return fmtFuture(1);
-            if (/\bin\s+(?:an|one)\s+hour\s+and\s+(?:a\s+)?half\b/.test(text)) return fmtFuture(90);
+            if (/\bza\s+(?:minut|minutu|minuta|min)\b|\bin\s+(?:a|one)\s+min(?:ute)?\b/.test(text)) return fmtFuture(1);
+            if (/\bza\s+sat\s+i\s+po\b|\bin\s+(?:an|one)\s+hour\s+and\s+(?:a\s+)?half\b/.test(text)) return fmtFuture(90);
             if (/\bza\s+(?:sat|sat\s+vremena)\b|\bin\s+(?:an|one)\s+hour\b/.test(text)) return fmtFuture(60);
 
             const enCompoundRel = text.match(/\bin\s+(\d+|[a-z]+(?:[\s-][a-z]+)?)\s*(?:hours?|hrs?)\s+(?:and\s+)?(\d+|[a-z]+(?:[\s-][a-z]+)?)\s*(?:minutes?|mins?)\b/);
@@ -4342,7 +4342,7 @@
                 if (!isNaN(hv) && !isNaN(mv) && hv >= 0 && hv < 24 && mv >= 0) return fmtFuture(hv * 60 + mv);
             }
 
-            const relSr = text.match(/\bza\s+([a-z0-9]+)\s*(min|minut|minuta|sat|sata|sati)\b/);
+            const relSr = text.match(/\bza\s+([a-z0-9]+)\s*(min|minut|minutu|minute|minuta|sat|sata|sati)\b/);
             if (relSr) {
                 const val = parseSrNumber(relSr[1]);
                 const isHours = relSr[2].startsWith('sat');
