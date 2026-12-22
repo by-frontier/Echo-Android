@@ -66,7 +66,9 @@
       linear-gradient(170deg, var(--bg-a), var(--bg-b));
     color: var(--text);
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
     padding: 14px 12px 26px;
     overflow-x: hidden;
   }
@@ -643,17 +645,17 @@
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   .planner-modal {
     width: 100%;
-    max-width: 390px;
-    max-height: 88vh;
+    max-width: 396px;
+    max-height: 92vh;
     overflow-y: auto;
     border-radius: 26px;
     background: var(--glass-strong);
     border: 1px solid var(--glass-border-hi);
     box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
-    padding: 18px;
+    padding: 15px 16px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 9px;
     color: var(--text);
   }
   .planner-top {
@@ -728,8 +730,13 @@
   .planner-tasks {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    max-height: 180px;
+    gap: 8px;
+    flex: 1;
+    min-height: 150px;
+    max-height: 320px;
+    padding-top: 8px;
+    margin-top: 2px;
+    border-top: 1px solid var(--glass-border);
     overflow-y: auto;
   }
   .ptask {
@@ -809,7 +816,7 @@
   .planner-controls {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
   .planner-input-row {
     display: flex;
@@ -820,7 +827,7 @@
   .planner-input-row input {
     flex: 1;
     min-width: 0;
-    padding: 11px 13px;
+    padding: 9px 12px;
     border-radius: 15px;
     border: 1px solid var(--glass-border);
     background: var(--pill-bg);
@@ -1098,6 +1105,9 @@
   /* Auto-update banner (Android only) */
   .apk-update-bar {
     display: none;
+    width: 100%;
+    max-width: 412px;
+    flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
@@ -1109,6 +1119,13 @@
     color: var(--text);
     font-size: 0.8rem;
     font-weight: 700;
+  }
+  body.theme-dan .apk-update-bar {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(74, 222, 128, 0.42);
+  }
+  body.theme-dan .apk-update-link {
+    background: #16a34a;
   }
   .apk-update-bar.open { display: flex; }
   .apk-update-link {
@@ -1343,33 +1360,6 @@
 
 
   /* === Planner Category Switcher (Beleška / Podsetnik) === */
-  .planner-cat-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 2px;
-  }
-  .planner-cat-pill {
-    height: 36px;
-    border-radius: 999px;
-    border: 1px solid var(--glass-border);
-    background: var(--pill-bg);
-    color: var(--text-dim);
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: transform 0.14s ease !important;
-  }
-  .planner-cat-pill:active { transform: scale(0.97); }
-  .planner-cat-pill.active {
-    border-color: var(--glass-border-hi);
-    color: var(--text);
-    box-shadow: 0 0 14px var(--accent-glow);
-  }
   .ptask-cat-badge {
     display: inline-block;
     font-size: 0.68rem;
@@ -1576,12 +1566,8 @@
         <span id="monthCountLabel"></span>
       </div>
       <div class="planner-controls">
-        <div class="planner-cat-row" role="tablist" aria-label="Tip zapisa u planeru">
-          <button type="button" class="planner-cat-pill" id="plannerCatBeleska" data-pcat="beleska" onclick="selectPlannerCatBtn('beleska')">Beleška</button>
-          <button type="button" class="planner-cat-pill active" id="plannerCatPodsetnik" data-pcat="podsetnik" onclick="selectPlannerCatBtn('podsetnik')">Podsetnik</button>
-        </div>
         <div class="planner-input-row">
-          <input id="plannerInput" type="text" placeholder="Dodaj obavezu..." onkeydown="if(event.key==='Enter')addPlannerTask()" />
+          <input id="plannerInput" type="text" placeholder="Dodaj belešku ili podsetnik..." onkeydown="if(event.key==='Enter')addPlannerTask()" />
           <button type="button" class="planner-mic-btn" id="plannerMicBtn" onclick="togglePlannerMic()" title="Diktiraj obavezu" aria-label="Diktiraj obavezu">
             <svg id="plannerMicIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="9" y1="21" x2="15" y2="21"/></svg>
           </button>
@@ -1673,7 +1659,7 @@
       demoPhrase: 'Javi mi za dve minute da proverim rernu',
       count: n => n === 1 ? '1 zapis' : `${n} zapisa`,
       searchPlaceholder: 'Pretraži beleške...', plannerTitle: 'Planer',
-      plannerPlaceholder: 'Dodaj obavezu...', plannerAdd: '+ Dodaj', timeBtn: 'Vreme', hoursLbl: 'Sati', minsLbl: 'Minuti', clearLbl: 'Očisti', confirmLbl: 'Potvrdi', plannerDemoPhrase: 'Zubar sutra u 16:30', exported: 'Izvezen JSON!', imported: 'Uvezen JSON!', importErr: 'Nevažeći JSON fajl',
+      plannerPlaceholder: 'Dodaj belešku ili podsetnik...', plannerAdd: '+ Dodaj', timeBtn: 'Vreme', hoursLbl: 'Sati', minsLbl: 'Minuti', clearLbl: 'Očisti', confirmLbl: 'Potvrdi', plannerDemoPhrase: 'Zubar sutra u 16:30', exported: 'Izvezen JSON!', imported: 'Uvezen JSON!', importErr: 'Nevažeći JSON fajl',
       months: ['Januar','Februar','Mart','April','Maj','Jun','Jul','Avgust','Septembar','Oktobar','Novembar','Decembar'],
       dows: ['Pon','Uto','Sre','Čet','Pet','Sub','Ned'],
       autoRestartOn: 'Automatski nastavak', autoRestartOff: 'Jednokratno diktiranje', noTasks: 'Nema obaveza za ovaj dan.', clearAsk: 'Obrisati sve za ovaj mesec?', no: 'Ne', del: 'Obriši', monthTasks: n => n === 1 ? '1 obaveza ovog meseca' : `${n} obaveza ovog meseca`
@@ -1686,7 +1672,7 @@
       demoPhrase: 'Remind me in two minutes to check the oven',
       count: n => n === 1 ? '1 note' : `${n} notes`,
       searchPlaceholder: 'Search notes...', plannerTitle: 'Planner',
-      plannerPlaceholder: 'Add a task...', plannerAdd: '+ Add', timeBtn: 'Time', hoursLbl: 'Hours', minsLbl: 'Minutes', clearLbl: 'Clear', confirmLbl: 'Confirm', plannerDemoPhrase: 'Dentist tomorrow at 16:30', exported: 'Exported JSON!', imported: 'Imported JSON!', importErr: 'Invalid JSON file',
+      plannerPlaceholder: 'Add a note or reminder...', plannerAdd: '+ Add', timeBtn: 'Time', hoursLbl: 'Hours', minsLbl: 'Minutes', clearLbl: 'Clear', confirmLbl: 'Confirm', plannerDemoPhrase: 'Dentist tomorrow at 16:30', exported: 'Exported JSON!', imported: 'Imported JSON!', importErr: 'Invalid JSON file',
       months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
       dows: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
       autoRestartOn: 'Auto-continue', autoRestartOff: 'Single-shot dictation', noTasks: 'No tasks for this day.', clearAsk: 'Clear all tasks this month?', no: 'No', del: 'Delete', monthTasks: n => n === 1 ? '1 task this month' : `${n} tasks this month`
@@ -3679,6 +3665,16 @@
         
 
   // ---- Sync auto-detection with the real parser ----
+
+  function detectCategoryFromText(raw, hasTime, hasDate) {
+    if (hasTime || hasDate) return 'podsetnik';
+    const txt = (raw || '').toLowerCase();
+    if (/\b(podseti|podsetnik|javi mi|alarm|probudi|remind|reminder|alert|wake me)\b/.test(txt)) {
+      return 'podsetnik';
+    }
+    return 'beleska';
+  }
+
   function detectDemoAlarm() {
     const el = document.getElementById('noteInput');
     if (!el) return;
@@ -3686,10 +3682,10 @@
     const dateIso = extractDateFromText(val);
     const hhmm = extractTimeFromText(val, dateIso);
     if (dateIso) detectedTargetDate = dateIso;
-    if (hhmm) {
-      setAlarmPill(hhmm);
-      if (typeof selectCat === 'function') selectCat('podsetnik');
-    }
+    else if (!val.trim()) detectedTargetDate = '';
+    if (hhmm) setAlarmPill(hhmm);
+    const autoCat = detectCategoryFromText(val, Boolean(hhmm || detectedAlarm), Boolean(dateIso || detectedTargetDate));
+    if (typeof selectCat === 'function') selectCat(autoCat);
   }
   function autoDetectTime() { detectDemoAlarm(); }
   function autoDetectPlannerTime() {
@@ -3872,7 +3868,7 @@
     }
     const finalDate = detectedTargetDate || extractDateFromText(txt) || formatDateISO(new Date());
     const finalAlarm = detectedAlarm || extractTimeFromText(txt, finalDate) || '';
-    const finalCat = ((finalAlarm || detectedTargetDate) && activeCat === 'beleska') ? 'podsetnik' : activeCat;
+    const finalCat = detectCategoryFromText(txt, Boolean(finalAlarm), Boolean(detectedTargetDate || extractDateFromText(txt)));
     if (finalAlarm) requestWakeLock();
     const now = new Date();
     const record = {
@@ -3937,8 +3933,8 @@
     const detDate = extractDateFromText(txt);
     const finalDate = detDate || (typeof selectedDateIso !== 'undefined' ? selectedDateIso : formatDateISO(new Date()));
     const _detT = extractTimeFromText(txt, finalDate) || '';
-    const chosenTime = plannerActiveCat === 'beleska' ? _detT : ((typeof getPlanner24hTime === 'function' ? getPlanner24hTime() : '') || _detT || '');
-    const finalCat = (chosenTime && plannerActiveCat === 'beleska') ? 'podsetnik' : plannerActiveCat;
+    const chosenTime = (typeof getPlanner24hTime === 'function' ? getPlanner24hTime() : '') || _detT || '';
+    const finalCat = detectCategoryFromText(txt, Boolean(chosenTime), Boolean(detDate));
     if (chosenTime) requestWakeLock();
     const now = new Date();
     const record = {
@@ -4137,28 +4133,6 @@
   
   
 
-  var plannerActiveCat = 'podsetnik';
-  function selectPlannerCatBtn(cat) {
-    plannerActiveCat = cat === 'beleska' ? 'beleska' : 'podsetnik';
-    document.querySelectorAll('.planner-cat-pill').forEach(b => {
-      b.classList.toggle('active', b.dataset.pcat === plannerActiveCat);
-    });
-    const inp = document.getElementById('plannerInput');
-    if (inp) {
-      if (plannerActiveCat === 'beleska') {
-        inp.placeholder = currentLang === 'en' ? 'Add a note...' : 'Dodaj belešku...';
-      } else {
-        inp.placeholder = currentLang === 'en' ? 'Add a reminder...' : 'Dodaj podsetnik...';
-      }
-    }
-  }
-  function syncPlannerCatLabels() {
-    const b1 = document.getElementById('plannerCatBeleska');
-    const b2 = document.getElementById('plannerCatPodsetnik');
-    if (b1) b1.textContent = currentLang === 'en' ? 'Note' : 'Beleška';
-    if (b2) b2.textContent = currentLang === 'en' ? 'Reminder' : 'Podsetnik';
-    selectPlannerCatBtn(plannerActiveCat);
-  }
 
 
   try { updateAutoRestartUI(); } catch (e) {}
