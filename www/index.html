@@ -1913,8 +1913,20 @@
     renderNotes();
   }
 
+  let weekCollapsed = (() => {
+    try { return localStorage.getItem('echo_week_collapsed') === 'true'; }
+    catch (e) { return false; }
+  })();
+
+  function applyWeekCollapsed() {
+    const list = document.getElementById('notesList');
+    if (list) list.classList.toggle('collapsed', weekCollapsed);
+  }
+
   function toggleWeek() {
-    document.getElementById('notesList').classList.toggle('collapsed');
+    weekCollapsed = !weekCollapsed;
+    try { localStorage.setItem('echo_week_collapsed', weekCollapsed ? 'true' : 'false'); } catch (e) {}
+    applyWeekCollapsed();
   }
 
   function alertToast(msg) {
@@ -1929,6 +1941,7 @@
     const filtered = q ? notes.filter(n => n.text.toLowerCase().includes(q) || n.cat.toLowerCase().includes(q)) : notes;
     document.getElementById('weekCount').textContent = I18N[lang].count(filtered.length);
     if (q) list.classList.remove('collapsed');
+    else applyWeekCollapsed();
     list.innerHTML = filtered.map(n => `
       <div class="note-item">
         <div>
@@ -2680,7 +2693,7 @@
             // Relative days (SR + EN)
             if (/\bprekosutra\b|\bday after tomorrow\b/.test(text)) return addDays(2);
             if (/\bsutra\b|\btomorrow\b/.test(text)) return addDays(1);
-            if (/\bdanas\b|\btoday\b|\btonight\b|\bthis\s+(?:morning|afternoon|evening)\b/.test(text)) return addDays(0);
+            if (/\bdanas\b|\btoday\b|\btonight\b|\bthis\s+(?:morning|afternoon|evening)\b/.test(text) && !/\bfrom\s+today\b/.test(text)) return addDays(0);
 
             const inDaysSr = text.match(/\bza\s+([a-z0-9]+)\s*(dan|dana)\b/);
             if (inDaysSr) {
@@ -2689,16 +2702,47 @@
             }
             if (/\bza\s+nedelju\s+dana\b/.test(text)) return addDays(7);
 
-            const inDaysEn = text.match(/\bin\s+(a\s+couple\s+of|a\s+few|an?|\d+|[a-z]+(?:[\s-][a-z]+)?)\s+days?\b/);
+            // English relative dates: in/after/for X days/weeks, X days/weeks from now/today, fortnight, next month, end of month
+            if (/\b(?:in|after|for)\s+(?:a\s+)?fortnight\b/.test(text)) return addDays(14);
+            if (/\bnext\s+month\b/.test(text) && !/\b(?:first|start|1st)\s+of\s+next\s+month\b/.test(text)) {
+                const nm = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
+                return formatDateISO(nm);
+            }
+            if (/\b(?:first|start|1st)\s+of\s+next\s+month\b/.test(text)) {
+                return formatDateISO(new Date(now.getFullYear(), now.getMonth() + 1, 1));
+            }
+            if (/\bend\s+of\s+(?:the\s+)?month\b/.test(text)) {
+                return formatDateISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+            }
+            if (/\b(?:this|next)\s+weekend\b/.test(text)) {
+                const todayDowTmp = (now.getDay() + 6) % 7;
+                let diffSat = 5 - todayDowTmp;
+                if (diffSat <= 0) diffSat += 7;
+                if (/\bnext\s+weekend\b/.test(text) && todayDowTmp < 5) diffSat += 7;
+                return addDays(diffSat);
+            }
+            const daysFromNowEn = text.match(/\b(a\s+couple\s+of|a\s+few|an?|\d+|[a-z]+(?:[\s-][a-z]+)?)\s+days?\s+from\s+(?:today|now)\b/);
+            if (daysFromNowEn) {
+                const tok = daysFromNowEn[1].trim();
+                const n = tok === 'a couple of' ? 2 : (tok === 'a few' ? 3 : parseEnNumber(tok));
+                if (!isNaN(n) && n > 0) return addDays(n);
+            }
+            const inDaysEn = text.match(/\b(?:in|after|for)\s+(a\s+couple\s+of|a\s+few|an?|\d+|[a-z]+(?:[\s-][a-z]+)?)\s+days?\b/);
             if (inDaysEn) {
                 const tok = inDaysEn[1].trim();
                 const n = tok === 'a couple of' ? 2 : (tok === 'a few' ? 3 : parseEnNumber(tok));
                 if (!isNaN(n) && n > 0) return addDays(n);
             }
-            const inWeeksEn = text.match(/\bin\s+(a|one|\d+|[a-z]+)\s+weeks?\b|\b(a|one)\s+week\s+from\s+(?:today|now)\b/);
+            const weeksFromNowEn = text.match(/\b(a\s+couple\s+of|a\s+few|a|one|\d+|[a-z]+)\s+weeks?\s+from\s+(?:today|now)\b/);
+            if (weeksFromNowEn) {
+                const tok = weeksFromNowEn[1].trim();
+                const w = tok === 'a couple of' ? 2 : (tok === 'a few' ? 3 : parseEnNumber(tok));
+                if (!isNaN(w) && w > 0) return addDays(w * 7);
+            }
+            const inWeeksEn = text.match(/\b(?:in|after|for)\s+(a\s+couple\s+of|a\s+few|a|one|\d+|[a-z]+)\s+weeks?\b/);
             if (inWeeksEn) {
-                const tok = (inWeeksEn[1] || inWeeksEn[2] || '1').trim();
-                const w = parseEnNumber(tok);
+                const tok = inWeeksEn[1].trim();
+                const w = tok === 'a couple of' ? 2 : (tok === 'a few' ? 3 : parseEnNumber(tok));
                 if (!isNaN(w) && w > 0) return addDays(w * 7);
             }
 
@@ -2801,6 +2845,16 @@
                 }
             }
 
+            // ISO YYYY-MM-DD
+            const isoMatch = text.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+            if (isoMatch) {
+                const y = parseInt(isoMatch[1], 10);
+                const m = parseInt(isoMatch[2], 10) - 1;
+                const d = parseInt(isoMatch[3], 10);
+                const res = buildFutureDate(d, m, y);
+                if (res) return res;
+            }
+
             // Numeric dates
             const dotMatch =
                 text.match(/\b(\d{1,2})\.\s+(\d{1,2})\.?(?:\s*(\d{4})\.?)?/) ||
@@ -2827,18 +2881,19 @@
                 if (res) return res;
             }
 
-            // Weekdays (SR + EN)
+            // Weekdays (SR + EN full & safe abbreviated with on/this/next)
             const weekdays = [
-                { re: /\b(?:ponedeljak|monday)\b/, dow: 0 },
-                { re: /\b(?:utorak|tuesday)\b/, dow: 1 },
-                { re: /\b(?:sred[au]|wednesday)\b/, dow: 2 },
-                { re: /\b(?:cetvrtak|thursday)\b/, dow: 3 },
-                { re: /\b(?:petak|friday)\b/, dow: 4 },
-                { re: /\b(?:subot[au]|saturday)\b/, dow: 5 },
-                { re: /\b(?:nedelj[au](?!\s+dana)|sunday)\b/, dow: 6 }
+                { re: /\b(?:ponedeljak|monday)\b|\b(?:on|this|next)\s+mon\.?\b/, dow: 0 },
+                { re: /\b(?:utorak|tuesday)\b|\b(?:on|this|next)\s+tues?\.?\b/, dow: 1 },
+                { re: /\b(?:sred[au]|wednesday)\b|\b(?:on|this|next)\s+wed\.?\b/, dow: 2 },
+                { re: /\b(?:cetvrtak|thursday)\b|\b(?:on|this|next)\s+thurs?\.?\b/, dow: 3 },
+                { re: /\b(?:petak|friday)\b|\b(?:on|this|next)\s+fri\.?\b/, dow: 4 },
+                { re: /\b(?:subot[au]|saturday)\b|\b(?:on|this|next)\s+sat\.?\b/, dow: 5 },
+                { re: /\b(?:nedelj[au](?!\s+dana)|sunday)\b|\b(?:on|this|next)\s+sun\.?\b/, dow: 6 }
             ];
 
             const isNextWeek = /\b(?:sledece|iduce|naredne)\s+nedelje\b|\bnext\s+week\b/.test(text);
+            const isNextWeekdayEn = /\bnext\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|wed|thurs?|fri|sat|sun)\.?\b/.test(text);
             const todayDow = (now.getDay() + 6) % 7;
 
             for (const wd of weekdays) {
@@ -2849,6 +2904,7 @@
                     } else {
                         let diff = wd.dow - todayDow;
                         if (diff <= 0) diff += 7;
+                        else if (isNextWeekdayEn) diff += 7;
                         return addDays(diff);
                     }
                 }
@@ -2894,18 +2950,41 @@
                 return `${String(future.getHours()).padStart(2,'0')}:${String(future.getMinutes()).padStart(2,'0')}`;
             };
 
-            // Relative times (SR + EN)
-            if (/\bza\s+pola\s+sata\b|\bin\s+(?:a\s+)?half\s+(?:an\s+)?hour\b/.test(text)) return fmtFuture(30);
-            if (/\bin\s+(?:a\s+)?quarter\s+(?:of\s+an\s+)?hour\b/.test(text)) return fmtFuture(15);
-            if (/\bza\s+(?:minut|minutu|minuta|min)\b|\bin\s+(?:a|one)\s+min(?:ute)?\b/.test(text)) return fmtFuture(1);
-            if (/\bza\s+sat\s+i\s+po\b|\bin\s+(?:an|one)\s+hour\s+and\s+(?:a\s+)?half\b/.test(text)) return fmtFuture(90);
-            if (/\bza\s+(?:sat|sat\s+vremena)\b|\bin\s+(?:an|one)\s+hour\b/.test(text)) return fmtFuture(60);
+            // Relative times (SR + EN: in / for / after + natural phrases + shorthand)
+            const enPrep = '(?:in|for|after)';
+            if (new RegExp(`\\bza\\s+pola\\s+sata\\b|\\b${enPrep}\\s+(?:a\\s+)?half\\s+(?:an\\s+)?hour\\b`).test(text)) return fmtFuture(30);
+            if (new RegExp(`\\b${enPrep}\\s+(?:a\\s+)?quarter\\s+(?:of\\s+an\\s+)?hour\\b`).test(text)) return fmtFuture(15);
+            if (new RegExp(`\\bza\\s+(?:minut|minutu|minuta|min)\\b|\\b${enPrep}\\s+(?:a|one|1)\\s+min(?:ute)?s?\\b`).test(text)) return fmtFuture(1);
+            if (new RegExp(`\\bza\\s+sat\\s+i\\s+po\\b|\\b${enPrep}\\s+(?:an|one|1)\\s+(?:hour|hr)\\s+and\\s+(?:a\\s+)?half\\b`).test(text)) return fmtFuture(90);
+            if (new RegExp(`\\b${enPrep}\\s+a\\s+couple\\s+(?:of\\s+)?min(?:ute)?s?\\b`).test(text)) return fmtFuture(2);
+            if (new RegExp(`\\b${enPrep}\\s+a\\s+couple\\s+(?:of\\s+)?(?:hours?|hrs?)\\b`).test(text)) return fmtFuture(120);
+            if (new RegExp(`\\b${enPrep}\\s+a\\s+few\\s+min(?:ute)?s?\\b`).test(text)) return fmtFuture(5);
+            if (new RegExp(`\\bza\\s+(?:sat|sat\\s+vremena)\\b|\\b${enPrep}\\s+(?:an|one|1)\\s+(?:hour|hr)\\b`).test(text)) return fmtFuture(60);
 
-            const enCompoundRel = text.match(/\bin\s+(\d+|[a-z]+(?:[\s-][a-z]+)?)\s*(?:hours?|hrs?)\s+(?:and\s+)?(\d+|[a-z]+(?:[\s-][a-z]+)?)\s*(?:minutes?|mins?)\b/);
+            const enShortCompound = text.match(new RegExp(`\\b${enPrep}\\s+(\\d{1,2})\\s*h(?:ours?|rs?)?\\s*(?:and\\s+)?(\\d{1,2})\\s*m(?:in(?:ute)?s?)?\\b`));
+            if (enShortCompound) {
+                const hv = parseInt(enShortCompound[1], 10);
+                const mv = parseInt(enShortCompound[2], 10);
+                if (hv >= 0 && hv < 24 && mv >= 0) return fmtFuture(hv * 60 + mv);
+            }
+
+            const enCompoundRel = text.match(new RegExp(`\\b${enPrep}\\s+(\\d+|[a-z]+(?:[\\s-][a-z]+)?)\\s*(?:hours?|hrs?)\\s+(?:and\\s+)?(\\d+|[a-z]+(?:[\\s-][a-z]+)?)\\s*(?:minutes?|mins?)\\b`));
             if (enCompoundRel) {
                 const hv = parseEnNumber(enCompoundRel[1]);
                 const mv = parseEnNumber(enCompoundRel[2]);
                 if (!isNaN(hv) && !isNaN(mv) && hv >= 0 && hv < 24 && mv >= 0) return fmtFuture(hv * 60 + mv);
+            }
+
+            const enHalfHourRel = text.match(new RegExp(`\\b${enPrep}\\s+(\\d+|[a-z]+)\\s+and\\s+(?:a\\s+)?half\\s+(?:hours?|hrs?)\\b`));
+            if (enHalfHourRel) {
+                const hv = parseEnNumber(enHalfHourRel[1]);
+                if (!isNaN(hv) && hv >= 0 && hv < 24) return fmtFuture(hv * 60 + 30);
+            }
+
+            const enDecimalHourRel = text.match(new RegExp(`\\b${enPrep}\\s+(\\d+(?:[.,]\\d+)?)\\s*(?:hours?|hrs?|h)\\b`));
+            if (enDecimalHourRel) {
+                const hv = parseFloat(enDecimalHourRel[1].replace(',', '.'));
+                if (!isNaN(hv) && hv > 0 && hv < 24) return fmtFuture(Math.max(1, Math.round(hv * 60)));
             }
 
             const relSr = text.match(/\bza\s+([a-z0-9]+)\s*(min|minut|minutu|minute|minuta|sat|sata|sati)\b/);
@@ -2915,11 +2994,22 @@
                 if (!isNaN(val) && val > 0 && !(isHours && val >= 13)) return fmtFuture(val * (isHours ? 60 : 1));
             }
 
-            const relEn = text.match(/\bin\s+(\d+|[a-z]+(?:[\s-][a-z]+)?)\s*(minutes?|mins?|hours?|hrs?)\b/);
+            const relEnShort = text.match(new RegExp(`\\b${enPrep}\\s+(\\d{1,3})\\s*([mh])\\b`));
+            if (relEnShort) {
+                const val = parseInt(relEnShort[1], 10);
+                const isHours = relEnShort[2] === 'h';
+                if (val > 0 && !(isHours && val >= 24)) return fmtFuture(val * (isHours ? 60 : 1));
+            }
+
+            const relEn = text.match(new RegExp(`\\b${enPrep}\\s+(\\d+|[a-z]+(?:[\\s-][a-z]+)?)\\s*(minutes?|mins?|hours?|hrs?|seconds?|secs?)\\b`));
             if (relEn) {
                 const val = parseEnNumber(relEn[1]);
-                const isHours = relEn[2].startsWith('h');
-                if (!isNaN(val) && val > 0 && !(isHours && val >= 24)) return fmtFuture(val * (isHours ? 60 : 1));
+                const unit = relEn[2];
+                if (!isNaN(val) && val > 0) {
+                    if (unit.startsWith('h') && val < 24) return fmtFuture(val * 60);
+                    if (unit.startsWith('m')) return fmtFuture(val);
+                    if (unit.startsWith('s')) return fmtFuture(Math.max(1, Math.round(val / 60)));
+                }
             }
 
             const now = new Date();
@@ -2950,7 +3040,7 @@
             };
 
             const numWordSr = '(?:\\d{1,2}|nula|jedan|jednog|jednu|dva|dve|tri|cetiri|pet|sest|sedam|osam|devet|deset|jedanaest|dvanaest|trinaest|cetrnaest|petnaest|sesnaest|sedamnaest|osamnaest|devetnaest|dvadeset(?:\\s+(?:jedan|dva|dve|tri|cetiri))?)';
-            const numWordEn = '(?:\\d{1,2}|twelve|eleven|ten|nine|eight|seven|six|five|four|three|two|one|zero)';
+            const numWordEn = '(?:\\d{1,2}|twenty(?:[\\s-]+(?:one|two|three))?|nineteen|eighteen|seventeen|sixteen|fifteen|fourteen|thirteen|twelve|eleven|ten|nine|eight|seven|six|five|four|three|two|one|zero)';
             const enMinWord = '(?:\\d{1,2}|(?:twenty|thirty|forty|fifty)(?:[\\s-]+(?:one|two|three|four|five|six|seven|eight|nine))?|nineteen|eighteen|seventeen|sixteen|fifteen|fourteen|thirteen|twelve|eleven|ten|nine|eight|seven|six|five|four|three|two|one|oh\\s+(?:one|two|three|four|five|six|seven|eight|nine))';
             const anyHourWord = `(?:${numWordSr}|${numWordEn})`;
 
@@ -3025,7 +3115,7 @@
                 }
 
                 // English spoken "7 30 pm", "seven thirty pm", "eight oh five", "5 o'clock pm", "5 pm"
-                cm = sub.match(new RegExp(`^(${numWordEn})(?:\\s+o'?\s*clock)?(?:\\s+(${enMinWord}))?(?:\\s*(am|pm))?(?=\\s|$|,|;|!|\\?)`));
+                cm = sub.match(new RegExp(`^(${numWordEn})(?!\\s*(?:minutes?|mins?|hours?|hrs?|seconds?|secs?|days?|weeks?|months?|years?|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\b)(?:\\s+o'?\\s*clock)?(?:\\s+(${enMinWord}))?(?:\\s*(am|pm))?(?=\\s|$|,|;|!|\\?)`));
                 if (cm) {
                     let h = parseEnNumber(cm[1]);
                     if (!isNaN(h) && h >= 0 && h <= 23) {
@@ -3042,7 +3132,7 @@
                 }
 
                 // Serbian clock time
-                cm = sub.match(new RegExp(`^(${numWordSr})\\.?(?:\\s*(?:casova|casa|cas|sati|sata|sat))?(?:(?:[:.](\\d{2}))|(?:\\s+i\\s+(po|\\d{1,2}|[a-z]+)))?(?=\\s|$|,|;|!|\\?)`)) ||
+                cm = sub.match(new RegExp(`^(${numWordSr})\\.?(?!\\s*(?:minutes?|mins?|hours?|hrs?|seconds?|secs?|days?|weeks?|months?|years?|dana|dan|nedelje|nedelja|meseci|mesec|godine|godina|jan(?:uar|uara)?|feb(?:ruar|ruara)?|mar(?:t|ta)?|apr(?:il|ila)?|maj(?:a)?|jun(?:a)?|jul(?:a)?|avg(?:ust|usta)?|sep(?:tembar|tembra)?|okt(?:obar|obra)?|nov(?:embar|embra)?|dec(?:embar|embra)?)\\b)(?:\\s*(?:casova|casa|cas|sati|sata|sat))?(?:(?:[:.](\\d{2}))|(?:\\s+i\\s+(po|\\d{1,2}|[a-z]+)))?(?=\\s|$|,|;|!|\\?)`)) ||
                      sub.match(/^(\d{1,2})h\b/);
                 if (!cm) return null;
                 let h = parseSrNumber(cm[1]);
@@ -3061,13 +3151,33 @@
             };
 
             // 1. Prioritet: eksplicitna komanda za alarm/podsetnik (SR + EN)
-            const intentRegexSr = new RegExp(`\\b(?:alarm|podsetnik|zvono|podesi|navij|namesti|postavi|stavi|upali|ukljuci|zvoni|podseti|probudi)(?:\\s+(?:mi|me|nam|alarm|podsetnik|zvono))*\\s+(?:za|u|na)\\s+([^,;!?]+)`, 'g');
+            // Razlikuje vreme alarma od vremena događaja (npr. "u 18h imam sastanak, alarm u 16h" -> 16:00)
+            const srDateSkip = '(?:\\d{1,2}\\.?\\s+(?:jan(?:uar|uara)?|feb(?:ruar|ruara)?|mar(?:t|ta)?|apr(?:il|ila)?|maj(?:a)?|jun(?:a)?|jul(?:a)?|avg(?:ust|usta)?|sep(?:tembar|tembra)?|okt(?:obar|obra)?|nov(?:embar|embra)?|dec(?:embar|embra)?)|sutra|prekosutra|danas|veceras)';
+            const intentRegexSr = new RegExp(
+                `\\b(?:alarm|podsetnik|zvono|podesi|navij|namesti|postavi|stavi|upali|pali|ukljuci|aktiviraj|zakazi|zvoni|zazvoni|oglasi|podseti|probudi|javi|obavesti|opomeni|upozori)` +
+                `(?:\\s+(?:mi|me|nam|se|da|neka|nek|alarm|podsetnik|zvono|upali|pali|ukljuci|aktivira|zvoni|zazvoni|oglasi|krene|pocne|bude|radi|pisti|na|za|${srDateSkip}))*` +
+                `\\s+(?:za|u|na|od)\\s+([^,;!?]+)`,
+                'g'
+            );
+            let srFallbackIntent = null;
             for (const m of text.matchAll(intentRegexSr)) {
                 const intentTime = parseClockTimeOnly(m[1].trim());
-                if (intentTime) return intentTime;
+                if (!intentTime) continue;
+                const head = m[0].slice(0, m[0].length - m[1].length);
+                const isExplicitAlarm = /\b(?:alarm|zvono|zvoni|zazvoni|oglasi|podsetnik|probudi|upali|pali|ukljuci|aktiviraj|navij|namesti|postavi)\b/.test(head);
+                const isIndirectDa = /\b(?:podseti|javi|obavesti|opomeni|upozori)\b[^,;!?]*\bda\b/.test(head) && !/\b(?:alarm|zvono|zvoni|zazvoni|oglasi|ukljuci|upali|aktiviraj)\b/.test(head);
+                if (isExplicitAlarm && !isIndirectDa) return intentTime;
+                if (!srFallbackIntent) srFallbackIntent = intentTime;
             }
+            if (srFallbackIntent) return srFallbackIntent;
 
-            const intentRegexEn = new RegExp(`\\b(?:set(?:\\s+(?:an?|the|my))?\\s+(?:alarm|reminder|timer)|alarm|reminder|remind\\s+me|wake\\s+me(?:\\s+up)?|notify\\s+me|ring|buzz|alert\\s+me|schedule(?:\\s+(?:it|this|an?\\s+alarm))?)(?:\\s+(?:today|tomorrow|tonight|this\\s+\\w+|on\\s+\\w+))*\\s+(?:for|at)\\s+([^,;!?]+)`, 'g');
+            const enDateSkip = '(?:(?:on\\s+)?(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+\\d{1,2}(?:st|nd|rd|th)?|today|tomorrow|tonight|this\\s+\\w+|on\\s+\\w+)';
+            const intentRegexEn = new RegExp(
+                `\\b(?:set|turn|switch|enable|activate|schedule|alarm|reminder|timer|remind|wake|notify|alert|ring|rings|buzz|ping|nudge|sound|chime)` +
+                `(?:\\s+(?:it|this|me|us|up|on|an?|the|my|to|alarm|reminder|timer|bell|go|goes|going|off|turn|turns|switch|switches|activate|activates|ring|rings|sound|sounds|start|starts|be|${enDateSkip}))*` +
+                `\\s+(?:for|at)\\s+([^,;!?]+)`,
+                'g'
+            );
             for (const m of text.matchAll(intentRegexEn)) {
                 const intentTime = parseClockTimeOnly(m[1].trim());
                 if (intentTime) return intentTime;
@@ -3121,7 +3231,7 @@
             });
 
             // English "at H [MM] [am/pm]" / "for H [MM] [am/pm]"
-            addCandidate(new RegExp(`\\b(?:at|for)\\s+(${numWordEn})(?:[:.](\\d{2})|\\s+(${enMinWord}))?(?:\\s*o'?\\s*clock)?(?:\\s*(am|pm))?(?=\\s|$|,|;|!|\\?)`), (m) => {
+            addCandidate(new RegExp(`\\b(?:at|for)\\s+(${numWordEn})(?!\\s*(?:minutes?|mins?|hours?|hrs?|seconds?|secs?|days?|weeks?|months?|years?)\\b)(?:[:.](\\d{2})|\\s+(${enMinWord}))?(?:\\s*o'?\\s*clock)?(?:\\s*(am|pm))?(?=\\s|$|,|;|!|\\?)`), (m) => {
                 let h = parseEnNumber(m[1]);
                 if (isNaN(h) || h < 0 || h > 23) return null;
                 let min = 0;
@@ -3680,7 +3790,7 @@
   function detectCategoryFromText(raw, hasTime, hasDate) {
     if (hasTime || hasDate) return 'podsetnik';
     const txt = (raw || '').toLowerCase();
-    if (/\b(podseti|podsetnik|javi mi|alarm|probudi|remind|reminder|alert|wake me)\b/.test(txt)) {
+    if (/\b(podseti|podsetnik|javi mi|alarm|probudi|remind|reminder|alert|wake me|notify me|schedule|timer|ring|buzz)\b/.test(txt)) {
       return 'podsetnik';
     }
     return 'beleska';
